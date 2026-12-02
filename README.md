@@ -1,5 +1,7 @@
 ## Marcos Júnio
 
+`IA Aplicada` · `1º cliente pagante em produção` · `3 projetos públicos` · `TypeScript · Next.js · Python`
+
 **IA aplicada a produto que cobra.** Coloco modelo dentro de software que tem
 cliente pagante, e cuido da parte que ninguém mostra em demonstração: o que
 acontece quando o modelo erra, quem aprova antes de valer, e como desfazer.
@@ -69,7 +71,14 @@ acesso ou altera site de cliente fica registrada com autor e motivo.
 
 ### Stack
 
-TypeScript, Next.js App Router, Node, Postgres com Supabase, RLS, Zod,
-`node:test`, Playwright, PGlite para testar banco de verdade, Vercel.
-Integração com modelo: OpenAI vision em produção, e o contrato de provedor como
-padrão para não acoplar o produto a um fornecedor.
+**IA aplicada:** Python, APIs de LLM (OpenAI, Anthropic), modelos de visão,
+classificação de texto, contrato de provedor para não acoplar o produto a um
+fornecedor. OpenAI vision em produção.
+
+**Produto e back-end:** TypeScript, JavaScript, Next.js App Router, React, Node,
+Express, Postgres com Supabase, RLS, Zod.
+
+**Front-end:** HTML, CSS, Tailwind.
+
+**Qualidade e entrega:** Vitest, `node:test`, Playwright, PGlite para testar banco
+de verdade, Vercel.
