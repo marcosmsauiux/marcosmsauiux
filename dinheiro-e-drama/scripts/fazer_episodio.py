@@ -2,7 +2,7 @@
 
 Uso: python3 scripts/fazer_episodio.py episodios/ep01
 Saída na pasta do episódio: final.mp4 (1080x1920, 30 qps), capa.jpg
-Precisa de: ffmpeg, edge-tts, pillow, numpy. Vozes já geradas são reaproveitadas.
+Precisa de: ffmpeg, edge-tts, pillow, numpy e node com playwright (desenhos). Vozes já geradas são reaproveitadas.
 """
 import asyncio, json, math, os, random, subprocess, sys, wave
 import numpy as np
@@ -100,69 +100,121 @@ with wave.open(wav_final, "wb") as w:
     w.writeframes((mix * 32767).astype(np.int16).tobytes())
 
 
-# ---------- 4. fundos por cena ----------
 def hexrgb(h):
     h = h.lstrip("#"); return tuple(int(h[k:k + 2], 16) for k in (0, 2, 4))
 
 
-def fundo(nome, c):
-    BW, BH = 1400, 2490
-    rnd = random.Random(nome)
-    img = Image.new("RGB", (BW, BH))
-    a, b = np.array(hexrgb(c["cor1"])), np.array(hexrgb(c["cor2"]))
-    y = np.linspace(0, 1, BH)[:, None, None]
-    grad = (a * (1 - y) + b * y) * np.ones((1, BW, 1))
-    img = Image.fromarray(grad.astype(np.uint8))
-    luz = Image.new("RGB", (BW, BH)); d = ImageDraw.Draw(luz)
-    if nome == "carro":  # luzes da estrada em faixas
-        for _ in range(70):
-            x, yy = rnd.randint(-100, BW), rnd.randint(int(BH * .45), int(BH * .8))
-            L = rnd.randint(120, 420); r = rnd.randint(6, 16)
-            d.rounded_rectangle([x, yy, x + L, yy + r], r, fill=hexrgb(rnd.choice(c["luzes"])))
-    if nome == "planilha":  # grade de planilha e números subindo
-        for x in range(0, BW, 175):
-            d.line([x, 0, x, BH], fill=(25, 90, 55), width=3)
-        for yy in range(0, BH, 70):
-            d.line([0, yy, BW, yy], fill=(25, 90, 55), width=2)
-        f = ImageFont.truetype(FONT_XBOLD, 40); v = 230
-        for k, yy in enumerate(range(90, BH, 140)):
-            d.text((60, yy), f"mês {k * 3 + 1:02}", font=f, fill=(60, 160, 100))
-            d.text((420, yy), f"R$ {v:,.0f}".replace(",", "."), font=f, fill=(90, 230, 140)); v = v * 1.05 + 690
-    for _ in range(55 if nome != "planilha" else 25):  # bokeh
-        x, yy, r = rnd.randint(0, BW), rnd.randint(0, BH), rnd.randint(20, 120)
-        col = hexrgb(rnd.choice(c["luzes"]))
-        d.ellipse([x - r, yy - r, x + r, yy + r], fill=tuple(int(v * rnd.uniform(.35, .9)) for v in col))
-    luz = luz.filter(ImageFilter.GaussianBlur(16 if nome != "planilha" else 4))
-    img = Image.fromarray(np.clip(np.array(img, np.int32) + np.array(luz, np.int32) * 0.8, 0, 255).astype(np.uint8))
-    escuro = Image.new("L", (BW, BH), 0)  # faixa escura atrás da legenda
-    ImageDraw.Draw(escuro).rectangle([0, int(BH * .52), BW, int(BH * .82)], fill=120)
-    escuro = escuro.filter(ImageFilter.GaussianBlur(120))
-    img = Image.composite(Image.new("RGB", (BW, BH)), img, escuro)
-    p = f"{tmp}/bg_{nome}.png"; img.save(p); return p
+# ---------- 4. desenhos (personagens e cenários) ----------
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+from arte import personagem, cenario
+arte_dir = f"{tmp}/arte"; os.makedirs(arte_dir, exist_ok=True)
 
 
-blocos = []  # (cena, ini, fim)
+def plano_info(pl):
+    p = pl.split()
+    if p[0] == "close":
+        return {"bg": p[3], "blur": 7, "frente": None,
+                "atores": [dict(n=p[1], e=p[2], t="taca" in p, x=-10, y=430, s=1.1)]}
+    if p[0] == "ceia_mesa":
+        return {"bg": "ceia", "blur": 0, "frente": "ceia_frente", "atores": [
+            dict(n="otavio", e="deboche", t=True, x=-40, y=560, s=.62),
+            dict(n="camila", e="neutro", t=False, x=400, y=690, s=.5),
+            dict(n="rafael", e="triste", t=False, x=650, y=680, s=.5)]}
+    if p[0] == "carro":
+        return {"bg": "carro", "blur": 0, "frente": "carro_frente", "atores": [
+            dict(n="rafael", e="neutro", t=False, x=-60, y=760, s=.62),
+            dict(n="camila", e="neutro", t=False, x=460, y=790, s=.6)]}
+    if p[0] == "celular":
+        return {"bg": "celular", "blur": 0, "frente": None, "atores": []}
+    if p[0] == "duo_porta":
+        return {"bg": "porta", "blur": 6, "frente": None, "atores": [
+            dict(n="otavio", e="preocupado", t=False, x=-130, y=760, s=.72),
+            dict(n="rafael", e="determinado", t=False, x=430, y=760, s=.72)]}
+    raise ValueError(pl)
+
+
 for L in linhas:
-    if blocos and blocos[-1][0] == L["cena"]:
-        blocos[-1][2] = L["ini"] + L["dur"]
-    else:
-        blocos.append([L["cena"], L["ini"] if blocos else 0.0, L["ini"] + L["dur"]])
-for k in range(len(blocos) - 1):
-    blocos[k][2] = blocos[k + 1][1]
-blocos[-1][2] = total
+    L["info"] = plano_info(L["plano"])
+capa_info = plano_info(R["capa"]["plano"])
 
-XF = 0.5
-clipes = []
-for k, (cena, a, b) in enumerate(blocos):
-    bg = fundo(cena, R["cenas"][cena])
-    dur = (b - a) + XF + 0.1
-    out = f"{tmp}/clip{k}.mp4"
-    direcao = 1 if k % 2 == 0 else -1
-    vf = (f"scale=w='1400*(1+0.07*t/{dur:.2f})':h=-2:eval=frame:flags=bicubic,"
-          f"crop={W}:{H}:x='(in_w-{W})/2+{direcao}*40*t/{dur:.2f}':y='(in_h-{H})/2',setsar=1,fps={FPS},format=yuv420p")
-    sh("ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", bg, "-t", f"{dur:.2f}", "-vf", vf,
-       "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", out)
-    clipes.append((out, a))
+pedidos = []
+def pedir(nome_png, svg, w, h):
+    out = f"{arte_dir}/{nome_png}.png"
+    if not os.path.exists(out):
+        open(out[:-4] + ".svg", "w", encoding="utf-8").write(svg)
+        pedidos.append({"svg": out[:-4] + ".svg", "out": out, "w": w, "h": h})
+    return out
+
+def spr_nome(a, boca, pisc):
+    return f"{a['n']}_{a['e']}_{int(a['t'])}_{boca}_{int(pisc)}"
+
+for info in [L["info"] for L in linhas] + [capa_info]:
+    pedir(info["bg"], cenario(info["bg"]), 1200, 2134)
+    if info["frente"]:
+        pedir(info["frente"], cenario(info["frente"]), 1200, 2134)
+    for a in info["atores"]:
+        for boca in (0, 1, 2):
+            for pisc in (False, True):
+                pedir(spr_nome(a, boca, pisc), personagem(a["n"], a["e"], boca, pisc, a["t"]), 1000, 1500)
+if pedidos:
+    json.dump(pedidos, open(f"{tmp}/pedidos.json", "w"))
+    sh("node", os.path.join(AQUI, "render_svg.js"), f"{tmp}/pedidos.json")
+
+_cache = {}
+def fundo_arr(nome, blur):
+    k = ("bg", nome, blur)
+    if k not in _cache:
+        im = Image.open(f"{arte_dir}/{nome}.png").convert("RGB")
+        if blur: im = im.filter(ImageFilter.GaussianBlur(blur))
+        _cache[k] = np.array(im.resize((1134, 2016), Image.LANCZOS))
+    return _cache[k]
+
+def frente_img(nome):
+    k = ("fr", nome)
+    if k not in _cache:
+        _cache[k] = Image.open(f"{arte_dir}/{nome}.png").convert("RGBA").resize((W, H), Image.LANCZOS)
+    return _cache[k]
+
+def sprite(a, boca, pisc):
+    k = ("sp", spr_nome(a, boca, pisc), a["s"])
+    if k not in _cache:
+        im = Image.open(f"{arte_dir}/{spr_nome(a, boca, pisc)}.png").convert("RGBA")
+        _cache[k] = im.resize((int(1000 * a["s"]), int(1500 * a["s"])), Image.LANCZOS)
+    return _cache[k]
+
+# boca: envelope de volume de cada fala, 30 por segundo
+for L in linhas:
+    a = L["audio"]; step = SR // FPS
+    rms = np.array([np.sqrt(np.mean(a[k:k + step] ** 2)) if k < len(a) else 0 for k in range(0, len(a), step)])
+    mx = max(1e-6, np.percentile(rms, 95))
+    L["boca"] = [2 if r / mx > .5 else 1 if r / mx > .2 else 0 for r in rms]
+
+PISCA = {"otavio": (113, 7), "rafael": (97, 41), "camila": (127, 70)}
+FASE = {"otavio": 0.0, "rafael": 1.7, "camila": 3.1}
+
+def quadro(f, t, idx):
+    L = linhas[idx]; info = L["info"]
+    ini = 0.0 if idx == 0 else L["ini"]
+    fim = linhas[idx + 1]["ini"] if idx + 1 < len(linhas) else total
+    u = min(1, max(0, (t - ini) / max(0.1, fim - ini)))
+    bg = fundo_arr(info["bg"], info["blur"])
+    ox = int(54 * (u if idx % 2 else 1 - u)); oy = int(96 * (0.3 + 0.4 * u))
+    img = Image.fromarray(bg[oy:oy + H, ox:ox + W])
+    falando = L["voz"] if L["ini"] <= t <= L["ini"] + L["dur"] else None
+    for a in info["atores"]:
+        boca = 0
+        if a["n"] == falando:
+            k = int((t - L["ini"]) * FPS)
+            boca = L["boca"][min(k, len(L["boca"]) - 1)]
+        per, off = PISCA[a["n"]]
+        pisc = (f + off) % per < 3
+        dy = int(6 * math.sin(2 * math.pi * t / 3.4 + FASE[a["n"]]))
+        sp = sprite(a, boca, pisc)
+        img.paste(sp, (a["x"], a["y"] + dy), sp)
+    if info["frente"]:
+        fr = frente_img(info["frente"]); img.paste(fr, (0, 0), fr)
+    return img
 
 
 # ---------- 5. legendas (ASS) ----------
@@ -216,8 +268,8 @@ WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,Inter Black,96,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,7,3,2,70,70,560,1
-Style: Rot,Inter Black,54,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,2,0,1,4,0,2,70,70,820,1
-Style: Card,Inter Black,128,{AMAR},&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,9,6,5,60,60,0,1
+Style: Rot,Inter Black,54,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,2,0,1,5,0,8,70,70,215,1
+Style: Card,Inter Black,128,{AMAR},&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,9,6,8,60,60,330,1
 Style: Marca,Inter ExtraBold,36,&H40FFFFFF,&H00FFFFFF,&H80000000,&H00000000,0,0,0,0,100,100,4,0,1,2,0,8,60,60,130,1
 
 [Events]
@@ -227,37 +279,41 @@ ass_path = f"{tmp}/legenda.ass"
 open(ass_path, "w", encoding="utf-8").write(ass)
 
 # ---------- 6. montagem ----------
-args = ["ffmpeg", "-v", "error", "-y"]
-for c, _ in clipes:
-    args += ["-i", c]
-args += ["-i", wav_final]
-fil, prev = [], "[0:v]"
-for k in range(1, len(clipes)):
-    off = clipes[k][1] - XF / 2
-    fil.append(f"{prev}[{k}:v]xfade=transition=fade:duration={XF}:offset={off:.2f}[x{k}]")
-    prev = f"[x{k}]"
-fil.append(f"{prev}noise=alls=7:allf=t+u,vignette=PI/4.5,ass={ass_path},format=yuv420p[v]")
-args += ["-filter_complex", ";".join(fil), "-map", "[v]", "-map", f"{len(clipes)}:a",
-         "-t", f"{total:.2f}", "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "19",
-         "-c:a", "aac", "-b:a", "192k", "-ar", str(SR), "-movflags", "+faststart", os.path.join(pasta, "final.mp4")]
-sh(*args)
+enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+                        "-i", "-", "-i", wav_final,
+                        "-vf", f"noise=alls=4:allf=t,vignette=PI/5,ass={ass_path},format=yuv420p",
+                        "-t", f"{total:.2f}", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+                        "-c:a", "aac", "-b:a", "192k", "-ar", str(SR), "-movflags", "+faststart",
+                        os.path.join(pasta, "final.mp4")], stdin=subprocess.PIPE)
+idx = 0
+for f in range(int(total * FPS) + 1):
+    t = f / FPS
+    while idx + 1 < len(linhas) and t >= linhas[idx + 1]["ini"]:
+        idx += 1
+    enc.stdin.write(quadro(f, t, idx).tobytes())
+enc.stdin.close(); enc.wait()
+if enc.returncode: sys.exit("ffmpeg falhou")
 
 # ---------- 7. capa ----------
-cena0 = linhas[0]["cena"]
-capa = Image.open(f"{tmp}/bg_{cena0}.png").crop((160, 285, 160 + W, 285 + H)).convert("RGB")
+linhas.append({"info": capa_info, "ini": 0, "dur": 0, "voz": None, "boca": [0]})
+capa = quadro(0, 0.0, len(linhas) - 1).convert("RGB")
+linhas.pop()
+escuro = Image.new("L", (W, H), 0)
+ImageDraw.Draw(escuro).rectangle([0, 1230, W, H], fill=170)
+capa = Image.composite(Image.new("RGB", (W, H)), capa, escuro.filter(ImageFilter.GaussianBlur(80)))
 d = ImageDraw.Draw(capa)
-f_tag, f_big, f_q = ImageFont.truetype(FONT_BLACK, 52), ImageFont.truetype(FONT_BLACK, 170), ImageFont.truetype(FONT_XBOLD, 54)
+f_tag, f_q = ImageFont.truetype(FONT_BLACK, 52), ImageFont.truetype(FONT_XBOLD, 54)
 tag = f"EPISÓDIO {R['episodio']}"
 tw = d.textlength(tag, font=f_tag)
-d.rounded_rectangle([(W - tw) / 2 - 30, 560, (W + tw) / 2 + 30, 650], 18, fill=hexrgb("#FFD400"))
-d.text((W / 2, 605), tag, font=f_tag, fill=(0, 0, 0), anchor="mm")
-y = 800
+d.rounded_rectangle([(W - tw) / 2 - 30, 190, (W + tw) / 2 + 30, 280], 18, fill=hexrgb("#FFD400"))
+d.text((W / 2, 235), tag, font=f_tag, fill=(0, 0, 0), anchor="mm")
+y = 1360
 for linha in R["titulo"].upper().split(" ", 1):
     tam = 170
     while ImageFont.truetype(FONT_BLACK, tam).getlength(linha) > W - 90: tam -= 6
-    d.text((W / 2, y), linha, font=ImageFont.truetype(FONT_BLACK, tam), fill=(255, 255, 255), anchor="mm", stroke_width=10, stroke_fill=(0, 0, 0)); y += 190
-q = R.get("capa_frase", "")
-d.text((W / 2, y + 40), q, font=f_q, fill=hexrgb("#FFD400"), anchor="mm", stroke_width=5, stroke_fill=(0, 0, 0))
-d.text((W / 2, H - 260), R["marca"].upper(), font=ImageFont.truetype(FONT_XBOLD, 40), fill=(230, 230, 230), anchor="mm")
+    d.text((W / 2, y), linha, font=ImageFont.truetype(FONT_BLACK, tam), fill=(255, 255, 255), anchor="mm",
+           stroke_width=10, stroke_fill=(0, 0, 0)); y += 175
+d.text((W / 2, y + 20), R["capa"]["frase"], font=f_q, fill=hexrgb("#FFD400"), anchor="mm", stroke_width=5, stroke_fill=(0, 0, 0))
+d.text((W / 2, H - 60), R["marca"].upper(), font=ImageFont.truetype(FONT_XBOLD, 40), fill=(230, 230, 230), anchor="mm")
 capa.save(os.path.join(pasta, "capa.jpg"), quality=92)
 print("pronto:", os.path.join(pasta, "final.mp4"))

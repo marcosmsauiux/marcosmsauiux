@@ -1,33 +1,158 @@
 {
-  "titulo": "Humilhado no Natal",
-  "episodio": 1,
-  "vozes": {
-    "narradora": {"voice": "pt-BR-ThalitaMultilingualNeural", "rate": "+6%", "pitch": "+0Hz", "rotulo": ""},
-    "otavio":    {"voice": "pt-BR-AntonioNeural", "rate": "-6%", "pitch": "-14Hz", "rotulo": "SEU OTÁVIO · o sogro"},
-    "rafael":    {"voice": "pt-BR-AntonioNeural", "rate": "+4%", "pitch": "+2Hz", "rotulo": "RAFAEL · o genro"},
-    "camila":    {"voice": "pt-BR-FranciscaNeural", "rate": "+4%", "pitch": "+0Hz", "rotulo": "CAMILA · a esposa"}
+ "titulo": "Humilhado no Natal",
+ "episodio": 1,
+ "vozes": {
+  "narradora": {
+   "voice": "pt-BR-ThalitaMultilingualNeural",
+   "rate": "+6%",
+   "pitch": "+0Hz",
+   "rotulo": ""
   },
-  "cenas": {
-    "ceia":     {"cor1": "#2a0606", "cor2": "#5c0f0f", "luzes": ["#ffcc55", "#ff7a3d", "#ffe9a8", "#ff4d4d"]},
-    "carro":    {"cor1": "#050a1a", "cor2": "#0d1d3d", "luzes": ["#ff3b3b", "#ffb347", "#6fa8ff", "#ffffff"]},
-    "planilha": {"cor1": "#03140b", "cor2": "#0b3a22", "luzes": ["#3dff8e", "#b6ffcf", "#ffd400", "#1fd17a"]},
-    "suspense": {"cor1": "#0a0a0a", "cor2": "#2b2410", "luzes": ["#ffd400", "#ffffff", "#ff9d2e", "#ffe680"]}
+  "otavio": {
+   "voice": "pt-BR-AntonioNeural",
+   "rate": "-6%",
+   "pitch": "-14Hz",
+   "rotulo": "SEU OTÁVIO · o sogro"
   },
-  "falas": [
-    {"cena": "ceia", "voz": "narradora", "cartao": "HUMILHADO|NO NATAL", "texto": "Na ceia de Natal, o sogro levantou a taça e disse, na frente de todo mundo:"},
-    {"cena": "ceia", "voz": "otavio", "texto": "Um brinde ao único homem desta mesa que nunca vai ter nada na vida."},
-    {"cena": "ceia", "voz": "narradora", "texto": "A família inteira riu. Menos a Camila, a esposa dele."},
-    {"cena": "ceia", "voz": "narradora", "texto": "O Rafael era motoboy e ganhava dois mil e trezentos reais por mês. E o sogro fazia questão de lembrar disso em toda festa."},
-    {"cena": "ceia", "voz": "otavio", "texto": "Minha filha merecia coisa melhor. Você sabe disso, né, rapaz?"},
-    {"cena": "ceia", "voz": "rafael", "texto": "Sei sim, seu Otávio. E ela vai ter."},
-    {"cena": "carro", "voz": "narradora", "texto": "No caminho de volta, o Rafael parou o carro e mostrou pra esposa uma coisa que ninguém da família sabia."},
-    {"cena": "planilha", "voz": "narradora", "cartao": "R$ 18.400", "texto": "Uma planilha. E nela, um número: dezoito mil e quatrocentos reais."},
-    {"cena": "planilha", "voz": "camila", "texto": "Rafa... de onde saiu esse dinheiro?"},
-    {"cena": "planilha", "voz": "rafael", "texto": "Dez por cento de tudo que eu ganhei nos últimos cinco anos. Guardado antes de pagar qualquer conta."},
-    {"cena": "suspense", "voz": "narradora", "texto": "Mas o que ele fez com esse dinheiro mudou a família inteira. E o seu Otávio nem imaginava que, um ano depois, ia bater na porta do genro pedindo ajuda."},
-    {"cena": "suspense", "voz": "narradora", "cartao": "VOCÊ AJUDARIA|O SOGRO?", "texto": "E você? Ajudaria o sogro? Comenta A pra sim, B pra não. Segue a página pra ver a parte dois."}
-  ],
-  "final": {"cartao": "PARTE 2|AMANHÃ", "segundos": 1.6},
-  "marca": "Dinheiro & Drama",
-  "capa_frase": "“Nunca vai ter nada na vida.”"
+  "rafael": {
+   "voice": "pt-BR-AntonioNeural",
+   "rate": "+4%",
+   "pitch": "+2Hz",
+   "rotulo": "RAFAEL · o genro"
+  },
+  "camila": {
+   "voice": "pt-BR-FranciscaNeural",
+   "rate": "+4%",
+   "pitch": "+0Hz",
+   "rotulo": "CAMILA · a esposa"
+  }
+ },
+ "cenas": {
+  "ceia": {
+   "cor1": "#2a0606",
+   "cor2": "#5c0f0f",
+   "luzes": [
+    "#ffcc55",
+    "#ff7a3d",
+    "#ffe9a8",
+    "#ff4d4d"
+   ]
+  },
+  "carro": {
+   "cor1": "#050a1a",
+   "cor2": "#0d1d3d",
+   "luzes": [
+    "#ff3b3b",
+    "#ffb347",
+    "#6fa8ff",
+    "#ffffff"
+   ]
+  },
+  "planilha": {
+   "cor1": "#03140b",
+   "cor2": "#0b3a22",
+   "luzes": [
+    "#3dff8e",
+    "#b6ffcf",
+    "#ffd400",
+    "#1fd17a"
+   ]
+  },
+  "suspense": {
+   "cor1": "#0a0a0a",
+   "cor2": "#2b2410",
+   "luzes": [
+    "#ffd400",
+    "#ffffff",
+    "#ff9d2e",
+    "#ffe680"
+   ]
+  }
+ },
+ "falas": [
+  {
+   "cena": "ceia",
+   "voz": "narradora",
+   "cartao": "HUMILHADO|NO NATAL",
+   "texto": "Na ceia de Natal, o sogro levantou a taça e disse, na frente de todo mundo:",
+   "plano": "ceia_mesa"
+  },
+  {
+   "cena": "ceia",
+   "voz": "otavio",
+   "texto": "Um brinde ao único homem desta mesa que nunca vai ter nada na vida.",
+   "plano": "close otavio deboche ceia taca"
+  },
+  {
+   "cena": "ceia",
+   "voz": "narradora",
+   "texto": "A família inteira riu. Menos a Camila, a esposa dele.",
+   "plano": "close camila triste ceia"
+  },
+  {
+   "cena": "ceia",
+   "voz": "narradora",
+   "texto": "O Rafael era motoboy e ganhava dois mil e trezentos reais por mês. E o sogro fazia questão de lembrar disso em toda festa.",
+   "plano": "close rafael triste ceia"
+  },
+  {
+   "cena": "ceia",
+   "voz": "otavio",
+   "texto": "Minha filha merecia coisa melhor. Você sabe disso, né, rapaz?",
+   "plano": "close otavio deboche ceia taca"
+  },
+  {
+   "cena": "ceia",
+   "voz": "rafael",
+   "texto": "Sei sim, seu Otávio. E ela vai ter.",
+   "plano": "close rafael determinado ceia"
+  },
+  {
+   "cena": "carro",
+   "voz": "narradora",
+   "texto": "No caminho de volta, o Rafael parou o carro e mostrou pra esposa uma coisa que ninguém da família sabia.",
+   "plano": "carro"
+  },
+  {
+   "cena": "planilha",
+   "voz": "narradora",
+   "cartao": "R$ 18.400",
+   "texto": "Uma planilha. E nela, um número: dezoito mil e quatrocentos reais.",
+   "plano": "celular"
+  },
+  {
+   "cena": "planilha",
+   "voz": "camila",
+   "texto": "Rafa... de onde saiu esse dinheiro?",
+   "plano": "close camila choque carro"
+  },
+  {
+   "cena": "planilha",
+   "voz": "rafael",
+   "texto": "Dez por cento de tudo que eu ganhei nos últimos cinco anos. Guardado antes de pagar qualquer conta.",
+   "plano": "close rafael sorriso carro"
+  },
+  {
+   "cena": "suspense",
+   "voz": "narradora",
+   "texto": "Mas o que ele fez com esse dinheiro mudou a família inteira. E o seu Otávio nem imaginava que, um ano depois, ia bater na porta do genro pedindo ajuda.",
+   "plano": "close otavio preocupado porta"
+  },
+  {
+   "cena": "suspense",
+   "voz": "narradora",
+   "cartao": "VOCÊ AJUDARIA|O SOGRO?",
+   "texto": "E você? Ajudaria o sogro? Comenta A pra sim, B pra não. Segue a página pra ver a parte dois.",
+   "plano": "duo_porta"
+  }
+ ],
+ "final": {
+  "cartao": "PARTE 2|AMANHÃ",
+  "segundos": 1.6
+ },
+ "marca": "Dinheiro & Drama",
+ "capa": {
+  "plano": "close otavio deboche ceia taca",
+  "frase": "“Nunca vai ter nada na vida.”"
+ }
 }
