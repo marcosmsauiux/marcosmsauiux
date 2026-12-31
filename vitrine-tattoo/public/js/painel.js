@@ -47,7 +47,7 @@ const PASSO = {
 };
 
 export function montarPainel(el, api) {
-  let dias = 30, filtro = 'chamar', dados = null;
+  let dias = 30, filtro = 'chamar', dados = null, todas = false;
   const abertos = new Set();
 
   function login(erro = '') {
@@ -73,10 +73,19 @@ export function montarPainel(el, api) {
     }
   }
 
-  const barras = (linhas, valor, rotulo, extra) => {
-    const max = Math.max(1, ...linhas.map(valor));
-    return `<ul class="linha">${linhas.map((x) => `<li><div><span>${esc(rotulo(x)[0])}</span><b>${esc(rotulo(x)[1])}</b></div>
-      <u style="width:${valor(x) / max * 100}%"></u>${extra ? `<small>${esc(extra(x))}</small>` : ''}</li>`).join('')}</ul>`;
+  const pessoa = (q) => `<li><button data-ficha="${q.lead.id}"><span><b>${esc(q.lead.nome)}</b><small>${fone(q.lead.whatsapp)}</small></span>
+    <span class="fez">${tempo(q.ms)}${q.whats ? '<small>foi para o WhatsApp</small>' : q.agenda ? '<small>abriu a agenda</small>' : ''}</span>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>`;
+  // Cada linha abre a lista de quem está por trás do número.
+  const barras = (grupo, linhas, medida) => {
+    const max = Math.max(1, ...linhas.map((x) => x[medida]));
+    return linhas.map((x) => {
+      const chave = `${grupo}-${x.id || x.nome}`;
+      const barra = `<span class="rotulo"><span>${esc(x.nome)}</span><b>${medida === 'ms' ? tempo(x.ms) : x.total}</b></span><u style="width:${x[medida] / max * 100}%"></u>`;
+      if (!x.quem.length) return `<div class="linha">${barra}${x.nome === 'Abriram a página' ? '<small>Visitas antes do cadastro, sem nome</small>' : ''}</div>`;
+      return `<details class="linha" data-chave="${esc(chave)}" ${abertos.has(chave) ? 'open' : ''}><summary>${barra}<small class="ver">${medida === 'ms' ? plural(x.quem.length, 'pessoa', 'pessoas') : 'Ver quem'}</small></summary>
+        <ul class="gente">${x.quem.map(pessoa).join('')}</ul></details>`;
+    }).join('') || '<p>Sem visitas ainda.</p>';
   };
   const paraChamar = (l) => l.status === 'novo' && l.analise.pontos >= 25 && (l.aceita_ofertas || l.analise.whats > 0);
   const filtros = {
@@ -120,9 +129,10 @@ export function montarPainel(el, api) {
         <div><b>${leads.filter(paraChamar).length}</b><span>para chamar</span></div>
         <div><b>${tempo(media)}</b><span>tempo médio por pessoa</span></div></section>
       <section class="faixa quadros">
-        <div><h2>Até onde chegam</h2>${barras(r.funil, (x) => x[1], (x) => [x[0], x[1]])}</div>
-        <div><h2>Catálogos por atenção</h2>${r.catalogos.length ? barras(r.catalogos, (x) => x.ms, (x) => [nomeC(x.id), tempo(x.ms)], (x) => plural(x.pessoas, 'pessoa', 'pessoas') + (x.whats ? `, ${plural(x.whats, 'chamou', 'chamaram')}` : '')) : '<p>Sem visitas ainda.</p>'}</div>
-        <div><h2>Tattoos por atenção</h2>${r.pecas.length ? barras(r.pecas.slice(0, 6), (x) => x.ms, (x) => [nomeT(x.id), tempo(x.ms)], (x) => plural(x.pessoas, 'pessoa', 'pessoas') + (x.agendas ? `, ${plural(x.agendas, 'abriu a agenda', 'abriram a agenda')}` : '')) : '<p>Sem visitas ainda.</p>'}</div>
+        <div><h2>Até onde chegam</h2>${barras('etapa', r.funil, 'total')}</div>
+        <div><h2>Catálogos por atenção</h2>${barras('catalogo', r.catalogos.map((x) => ({ ...x, nome: nomeC(x.id) })), 'ms')}</div>
+        <div><h2>Tattoos por atenção</h2>${barras('tattoo', (todas ? r.pecas : r.pecas.slice(0, 6)).map((x) => ({ ...x, nome: nomeT(x.id) })), 'ms')}
+          ${r.pecas.length > 6 ? `<button class="mais" data-todas>${todas ? 'Mostrar só as 6 primeiras' : `Ver todas (${r.pecas.length})`}</button>` : ''}</div>
       </section>
       <section class="faixa leads"><h2>Pessoas</h2>
         <div class="filtros">${Object.entries(filtros).map(([k, [n, f]]) => `<button data-filtro="${k}" aria-pressed="${k === filtro}">${n} (${leads.filter(f).length})</button>`).join('')}</div>
@@ -145,7 +155,7 @@ export function montarPainel(el, api) {
     }
   }
   el.addEventListener('toggle', (ev) => {
-    const id = ev.target.dataset?.lead;
+    const id = ev.target.dataset?.lead || ev.target.dataset?.chave;
     if (id) abertos[ev.target.open ? 'add' : 'delete'](id);
   }, true);
   el.addEventListener('input', (ev) => {
@@ -168,7 +178,15 @@ export function montarPainel(el, api) {
     if (d.dias) { dias = +d.dias; carregar(); }
     else if ('atualizar' in d) carregar();
     else if ('sair' in d) { await api.sair().catch(() => {}); login(); }
-    else if (d.filtro) { filtro = d.filtro; desenhar(); }
+    else if ('todas' in d) { todas = !todas; desenhar(); }
+    else if (d.ficha) {
+      if (!filtros[filtro][1](dados.leads.find((l) => l.id === d.ficha))) filtro = 'todos';
+      abertos.add(d.ficha);
+      desenhar();
+      const f = el.querySelector(`[data-lead="${d.ficha}"]`);
+      f.scrollIntoView({ block: 'start' });
+      f.querySelector('summary').focus({ preventScroll: true });
+    } else if (d.filtro) { filtro = d.filtro; desenhar(); }
     else if ('apagar' in d) {
       // Dois toques para apagar, porque não tem volta.
       if (!d.certeza) { d.certeza = '1'; b.textContent = 'Toque de novo para apagar de vez'; return; }

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { analisar } from '../public/js/interesse.js';
+import { analisar, resumir } from '../public/js/interesse.js';
 import { catalogos, tattoos, achar } from '../public/js/catalogo.js';
 import { horariosDe, mensagemPedido } from '../public/js/agenda.js';
 import { mensagem } from '../public/js/painel.js';
@@ -36,6 +36,16 @@ test('agenda só oferece dia aberto e o pedido sai com data por extenso', () => 
   const m = mensagemPedido({ assunto: 'a tattoo "Buquê"', dia: '2027-01-05', hora: '14:00', nome: 'Ana' });
   assert.match(m, /Aqui é Ana\. Quero agendar a tattoo "Buquê"\./);
   assert.match(m, /Dia: terça-feira, 5 de janeiro de 2027\nHorário: 14:00/);
+});
+
+test('cada linha do resumo diz quem são as pessoas, com quem chamou primeiro', () => {
+  const agora = +new Date('2027-01-02');
+  const a = { ...lead({ tipo: 'tattoo', tattoo: 'buque', ms: 60_000 }), id: 'a' };
+  const b = { ...lead({ tipo: 'tattoo', tattoo: 'buque', ms: 5000 }, { tipo: 'whatsapp', tattoo: 'buque' }), id: 'b' };
+  for (const l of [a, b]) l.analise = analisar(l);
+  const r = resumir({ leads: [a, b], aberturas: 5, dias: 30 }, agora);
+  assert.deepEqual(r.pecas[0].quem.map((q) => [q.lead.id, q.ms]), [['b', 5000], ['a', 60_000]]);
+  assert.deepEqual(r.funil.map((e) => [e.total, e.quem.length]), [[5, 0], [2, 2], [0, 0], [0, 0], [1, 1]]);
 });
 
 test('mensagem cita só o que a pessoa pediu, nunca o tempo', () => {

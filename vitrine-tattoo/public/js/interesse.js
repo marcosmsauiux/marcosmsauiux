@@ -46,23 +46,27 @@ export function resumir({ leads, aberturas, dias }, agora = Date.now()) {
   const desde = agora - dias * 864e5;
   const novos = leads.filter((l) => +new Date(l.criado_em) >= desde);
   const fez = (l, tipo) => l.sessoes.some((s) => s.eventos.some((e) => e.tipo === tipo));
-  const conta = (tipo) => novos.filter((l) => fez(l, tipo)).length;
+  const quem = (l) => ({ lead: l, ms: l.analise.ms, agenda: l.analise.abriuAgenda, whats: l.analise.whats > 0 });
+  const etapa = (nome, lista) => ({ nome, total: lista.length, quem: lista.map(quem) });
   const juntar = (chave) => {
     const m = new Map();
     for (const l of leads) for (const x of l.analise[chave]) {
-      const y = m.get(x.id) || { id: x.id, ms: 0, pessoas: 0, agendas: 0, whats: 0 };
-      y.ms += x.ms; y.pessoas++; y.agendas += x.agenda ? 1 : 0; y.whats += x.whats ? 1 : 0;
+      const y = m.get(x.id) || { id: x.id, ms: 0, quem: [] };
+      y.ms += x.ms;
+      y.quem.push({ lead: l, ms: x.ms, agenda: x.agenda, whats: x.whats });
       m.set(x.id, y);
     }
+    // Dentro de cada linha, quem demonstrou mais interesse vem primeiro.
+    for (const y of m.values()) y.quem.sort((a, b) => b.whats - a.whats || b.agenda - a.agenda || b.ms - a.ms);
     return [...m.values()].sort((a, b) => b.ms - a.ms);
   };
   return {
     funil: [
-      ['Abriram a página', aberturas],
-      ['Deixaram nome e WhatsApp', novos.length],
-      ['Entraram num catálogo', conta('catalogo')],
-      ['Abriram a agenda', conta('agenda')],
-      ['Foram para o WhatsApp', conta('whatsapp')],
+      { nome: 'Abriram a página', total: aberturas, quem: [] },
+      etapa('Deixaram nome e WhatsApp', novos),
+      etapa('Entraram num catálogo', novos.filter((l) => fez(l, 'catalogo'))),
+      etapa('Abriram a agenda', novos.filter((l) => fez(l, 'agenda'))),
+      etapa('Foram para o WhatsApp', novos.filter((l) => fez(l, 'whatsapp'))),
     ],
     pecas: juntar('pecas'), catalogos: juntar('catalogos'),
   };

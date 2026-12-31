@@ -5,6 +5,8 @@ Catálogo de tatuagens com cadastro (nome e WhatsApp), rastreio de interesse e p
 - `/`: vitrine que o cliente vê
 - `/painel`: quem entrou, o que viu, por quanto tempo, e a mensagem pronta para chamar
 
+No painel, toque em qualquer linha de catálogo, tattoo ou etapa para ver nome e telefone de quem está ali. Tocar na pessoa abre a ficha dela.
+
 ## Editar o catálogo
 
 Tudo em `public/js/catalogo.js`: preços, depoimentos, dúvidas, sua foto e as tattoos. Sem preço, o catálogo mostra "Valor sob consulta"; depoimentos e dúvidas sem conteúdo não aparecem. As dúvidas são uma conversa automática com respostas fixas, e por isso o topo diz "Respostas rápidas".
