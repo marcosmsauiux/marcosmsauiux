@@ -2,7 +2,7 @@ import { q } from '../lib/banco.js';
 import { rota, corpo, ehUuid, Erro } from '../lib/http.js';
 
 const TIPOS = new Set(['inicio', 'catalogo', 'tattoo', 'privacidade',
-  'curtiu', 'descurtiu', 'quando', 'whatsapp', 'instagram', 'secao', 'duvida']);
+  'curtiu', 'descurtiu', 'agenda', 'horario', 'whatsapp', 'instagram', 'secao', 'duvida']);
 const slug = (v) => (typeof v === 'string' && /^[a-z0-9_-]{1,60}$/.test(v) ? v : null);
 const MAX_MS = 60 * 60 * 1000;
 const MAX_POR_SESSAO = 1000;

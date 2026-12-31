@@ -53,17 +53,27 @@ export const depoimentos = [];
 
 // Pergunta sem resposta não aparece para o cliente.
 export const duvidas = [
-  { id: 'agendar', pergunta: 'Como faço para agendar?', resposta: 'Escolha uma tattoo no catálogo e toque em "Quero esta tattoo". A conversa abre no WhatsApp, e por lá combinamos tamanho, valor e horário.' },
+  { id: 'agendar', pergunta: 'Como faço para agendar?', resposta: 'Escolha uma tattoo no catálogo e toque em "Agendar esta tattoo". Você marca o dia e o horário, e o pedido chega no meu WhatsApp para eu confirmar.' },
   { id: 'sinal', pergunta: 'Precisa pagar sinal?', resposta: null },
   { id: 'pagamento', pergunta: 'Quais as formas de pagamento?', resposta: null },
   { id: 'local', pergunta: 'Onde fica o estúdio?', resposta: null },
 ];
 
-export const quando = [
-  { id: 'este-mes', nome: 'Este mês' },
-  { id: 'ate-3-meses', nome: 'Até 3 meses' },
-  { id: 'so-olhando', nome: 'Só olhando' },
-];
+// Horários que você oferece. 0 é domingo, 6 é sábado. Lista vazia: dia fechado.
+export const agenda = {
+  semana: {
+    0: [],
+    1: ['09:00', '11:00', '14:00', '16:00', '18:00'],
+    2: ['09:00', '11:00', '14:00', '16:00', '18:00'],
+    3: ['09:00', '11:00', '14:00', '16:00', '18:00'],
+    4: ['09:00', '11:00', '14:00', '16:00', '18:00'],
+    5: ['09:00', '11:00', '14:00', '16:00', '18:00'],
+    6: ['09:00', '11:00', '14:00'],
+  },
+  fechado: ['2027-01-01'], // feriados e folgas, no formato ano-mês-dia
+  antecedencia: 1, // dias mínimos antes do horário
+  meses: 3, // quantos meses à frente dá para escolher
+};
 
 export const achar = (lista, id) => lista.find((x) => x.id === id);
 export const linkWhats = (numero, msg) => `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;

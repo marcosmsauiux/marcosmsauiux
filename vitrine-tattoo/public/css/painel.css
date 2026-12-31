@@ -46,3 +46,4 @@
 .visita{font-weight:600}
 .perigo{justify-self:start;background:none;border:0;padding:0;min-height:44px;color:var(--erro);font-weight:600;text-decoration:underline}
 .vazio{padding-block:24px;max-width:52ch}
+.lead summary .pedido{color:var(--texto);font-weight:600}

@@ -11,6 +11,8 @@ Tudo em `public/js/catalogo.js`: preços, depoimentos, dúvidas, sua foto e as t
 
 O cadastro é um pop-up que abre 1,5 s depois da entrada. Dá para fechar, e ele volta quando a pessoa abre um catálogo ou uma tattoo.
 
+A agenda (`agenda` no mesmo arquivo) define dias, horários e folgas. Ela monta um pedido no WhatsApp: não reserva nem sabe o que já está ocupado.
+
 Cores: 60% `--fundo`, 30% `--apoio` e `--grafite` (cards de catálogo), 10% `--lima` (ação principal e item escolhido).
  Para incluir uma tattoo, salve a foto em `public/fotos/<id>.webp` e acrescente uma linha. Não mude o `id` de um item já publicado: é ele que liga o histórico à tattoo.
 
@@ -27,17 +29,17 @@ As fotos atuais são recortes provisórios de prints do Instagram, com 352 px. T
 
 | Dado | Como |
 | --- | --- |
-| Tempo por catálogo e tattoo | Só com a página visível; para após 45 s sem toque |
+| Tempo por catálogo e tattoo | A tattoo conta quando a pessoa para no card por 0,7 s. Só com a página visível; para após 45 s sem toque |
 | Entrada e saída | Saída é o último sinal do navegador |
 | Visitas | Voltar em menos de 30 min continua a mesma visita |
-| Ações | Seções vistas, dúvidas abertas, curtir, prazo para tatuar, WhatsApp, Instagram |
+| Ações | Seções vistas, dúvidas abertas, curtir, abrir a agenda, dia e horário pedidos, WhatsApp, Instagram |
 | Origem | UTM, clique do Meta ou site anterior |
 
 Antes do cadastro só existe um contador anônimo por dia.
 
 ### Temperatura (0 a 100)
 
-WhatsApp 40; curtida 15 cada, até 30; quer tatuar este mês 25, em até 3 meses 12; tempo vendo tattoos até 20; voltou outro dia ou depois de 30 min 10. Quente a partir de 60, morno a partir de 25. Os pesos são um ponto de partida: ajuste em `public/js/interesse.js` quando houver agendamentos para comparar.
+WhatsApp 40; curtida 15 cada, até 30; pediu dia e horário 25, só abriu a agenda 12; tempo vendo tattoos até 20; voltou outro dia ou depois de 30 min 10. Quente a partir de 60, morno a partir de 25. Os pesos são um ponto de partida: ajuste em `public/js/interesse.js` quando houver agendamentos para comparar.
 
 ## Rodar local
 

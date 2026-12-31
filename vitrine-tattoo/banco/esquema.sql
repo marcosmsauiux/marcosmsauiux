@@ -31,7 +31,7 @@ create table if not exists eventos (
   sessao_id uuid not null references sessoes on delete cascade,
   tipo      text not null check (tipo in
             ('inicio','catalogo','tattoo','privacidade',
-             'curtiu','descurtiu','quando','whatsapp','instagram','secao','duvida')),
+             'curtiu','descurtiu','agenda','horario','whatsapp','instagram','secao','duvida')),
   catalogo  text,
   tattoo    text,
   valor     text,

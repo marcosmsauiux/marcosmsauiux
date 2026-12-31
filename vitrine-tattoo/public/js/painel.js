@@ -1,4 +1,4 @@
-import { estudio, catalogos, tattoos, duvidas, quando, achar, linkWhats } from './catalogo.js';
+import { estudio, catalogos, tattoos, duvidas, achar, linkWhats } from './catalogo.js';
 import { analisar, resumir } from './interesse.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -15,6 +15,9 @@ const nomeC = (id) => achar(catalogos, id)?.nome || id;
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const STATUS = { novo: 'Novo', chamado: 'Já chamei', agendou: 'Agendou', sem_interesse: 'Sem interesse' };
 
+// '2027-01-05_1400' vira '05/01 às 14:00'
+export const lerHorario = (v) => v.replace(/^\d{4}-(\d\d)-(\d\d)_(\d\d)(\d\d)$/, '$2/$1 às $3:$4');
+
 export function mensagem(lead, a, desconto, prazoDias, agora = new Date()) {
   const primeiro = lead.nome.trim().split(/\s+/)[0];
   const peca = a.pecas.find((p) => p.whats || p.curtiu);
@@ -25,21 +28,22 @@ export function mensagem(lead, a, desconto, prazoDias, agora = new Date()) {
   const oferta = desconto > 0
     ? `Consigo ${desconto}% de desconto para você, fechando até ${dia(+agora + prazoDias * 864e5)}.`
     : 'Posso montar uma ideia com você e passar o valor.';
-  const fim = a.quando === 'este-mes' ? 'Quer que eu veja um horário ainda este mês?' : 'Quer que eu veja um horário para você?';
+  const fim = a.horario ? `Você pediu ${lerHorario(a.horario)}. Esse horário ainda serve para você?` : 'Quer que eu veja um horário para você?';
   return `Oi, ${primeiro}! Aqui é o ${estudio.nome}, tatuador em ${estudio.cidade}.\n\n${gancho} ${oferta}\n\n${fim}\n\nSe não quiser mais receber mensagens, é só me avisar.`;
 }
 
-const SECAO = { portfolio: 'Portfólio', depoimentos: 'Depoimentos', catalogos: 'Catálogos', sobre: 'Sobre mim', duvidas: 'Dúvidas' };
+const SECAO = { portfolio: 'Portfólio', depoimentos: 'Depoimentos', catalogos: 'Catálogos', duvidas: 'Dúvidas' };
 const PASSO = {
   inicio: () => 'Viu a página inicial',
   secao: (e) => `Chegou em ${SECAO[e.valor] || e.valor}`,
   duvida: (e) => `Perguntou: ${achar(duvidas, e.valor)?.pergunta || e.valor}`,
   catalogo: (e) => `Entrou no catálogo ${nomeC(e.catalogo)}`,
-  tattoo: (e) => `Abriu ${nomeT(e.tattoo)}`,
+  tattoo: (e) => `Olhou ${nomeT(e.tattoo)}`,
   privacidade: () => 'Leu a página de privacidade',
   curtiu: (e) => `Curtiu ${nomeT(e.tattoo)}`,
   descurtiu: (e) => `Tirou a curtida de ${nomeT(e.tattoo)}`,
-  quando: (e) => `Quer tatuar: ${achar(quando, e.valor)?.nome || e.valor}`,
+  agenda: (e) => `Abriu a agenda${e.tattoo ? ` para ${nomeT(e.tattoo)}` : ''}`,
+  horario: (e) => `Pediu ${lerHorario(e.valor)}`,
   whatsapp: (e) => `Tocou no WhatsApp${e.tattoo ? ` em ${nomeT(e.tattoo)}` : e.catalogo ? ` no catálogo ${nomeC(e.catalogo)}` : ''}`,
   instagram: () => 'Foi para o Instagram',
 };
@@ -128,7 +132,7 @@ export function montarPainel(el, api) {
           const a = l.analise, top = a.pecas[0], foto = top && achar(tattoos, top.id);
           return `<details class="lead" data-lead="${l.id}" ${abertos.has(l.id) ? 'open' : ''}><summary>
             ${foto ? `<img src="fotos/${foto.id}.webp" alt="">` : '<i></i>'}
-            <div><b>${esc(l.nome)}</b><p>${fone(l.whatsapp)}</p><p>${a.catalogos[0] ? `${esc(nomeC(a.catalogos[0].id))}, ` : ''}${tempo(a.ms)}, ${plural(a.visitas, 'visita', 'visitas')}</p></div>
+            <div><b>${esc(l.nome)}</b><p>${fone(l.whatsapp)}</p><p>${a.catalogos[0] ? `${esc(nomeC(a.catalogos[0].id))}, ` : ''}${tempo(a.ms)}, ${plural(a.visitas, 'visita', 'visitas')}</p>${a.horario ? `<p class="pedido">Pediu ${esc(lerHorario(a.horario))}</p>` : ''}</div>
             <span class="temp ${a.temperatura}">${a.temperatura} ${a.pontos}</span></summary>${ficha(l)}</details>`;
         }).join('') || `<p class="vazio">${leads.length ? 'Ninguém neste filtro agora.' : 'Quando alguém se cadastrar na vitrine, aparece aqui.'}</p>`}
       </section></main>`;

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { analisar } from '../public/js/interesse.js';
 import { catalogos, tattoos, achar } from '../public/js/catalogo.js';
+import { horariosDe, mensagemPedido } from '../public/js/agenda.js';
 import { mensagem } from '../public/js/painel.js';
 
 const lead = (...eventos) => ({ nome: 'Ana Souza', criado_em: '2027-01-01', sessoes: [{ fim: '2027-01-01', eventos: eventos.map((e) => ({ ms: 0, ...e })) }] });
@@ -17,10 +18,24 @@ test('pedido e curtida pesam mais que tempo na preferência', () => {
   const a = analisar(lead(
     { tipo: 'tattoo', tattoo: 'gnomo', ms: 40_000 },
     { tipo: 'tattoo', tattoo: 'buque', ms: 5000 }, { tipo: 'curtiu', tattoo: 'buque' },
-    { tipo: 'quando', valor: 'este-mes' }, { tipo: 'whatsapp', tattoo: 'buque', catalogo: 'antebraco' }));
+    { tipo: 'agenda' }, { tipo: 'horario', valor: '2027-01-05_1400' }, { tipo: 'whatsapp', tattoo: 'buque', catalogo: 'antebraco' }));
   assert.equal(a.pecas[0].id, 'buque');
   assert.equal(a.catalogos[0].id, 'antebraco');
   assert.equal(a.temperatura, 'Quente');
+  assert.match(mensagem({ nome: 'Ana' }, a, 0, 7), /Você pediu 05\/01 às 14:00/);
+});
+
+test('agenda só oferece dia aberto e o pedido sai com data por extenso', () => {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  assert.deepEqual(horariosDe(d), [], 'hoje fica fora pela antecedência');
+  d.setDate(d.getDate() + 7 - d.getDay() + 7);
+  assert.deepEqual(horariosDe(d), [], 'domingo fechado');
+  d.setDate(d.getDate() + 1);
+  assert.ok(horariosDe(d).length, 'segunda aberta');
+  assert.deepEqual(horariosDe(new Date(d.getFullYear() + 1, 5, 1)), [], 'longe demais');
+  const m = mensagemPedido({ assunto: 'a tattoo "Buquê"', dia: '2027-01-05', hora: '14:00', nome: 'Ana' });
+  assert.match(m, /Aqui é Ana\. Quero agendar a tattoo "Buquê"\./);
+  assert.match(m, /Dia: terça-feira, 5 de janeiro de 2027\nHorário: 14:00/);
 });
 
 test('descurtir desfaz a curtida', () => {

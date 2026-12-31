@@ -9,7 +9,7 @@ export function analisar(lead) {
     if (typeof n === 'number') x[campo] += n; else x[campo] = n;
     mapa.set(id, x);
   };
-  let ms = 0, whats = 0, quando = null;
+  let ms = 0, whats = 0, horario = null, abriuAgenda = false;
   const sessoes = lead.sessoes || [];
   for (const s of sessoes) for (const e of s.eventos) {
     ms += e.ms;
@@ -18,7 +18,8 @@ export function analisar(lead) {
     if (e.tipo === 'catalogo') soma(cats, cat, 'vezes', 1);
     if (e.tipo === 'catalogo' || e.tipo === 'tattoo') soma(cats, cat, 'ms', e.ms);
     if (e.tipo === 'curtiu' || e.tipo === 'descurtiu') soma(pecas, e.tattoo, 'curtiu', e.tipo === 'curtiu');
-    if (e.tipo === 'quando') quando = e.valor;
+    if (e.tipo === 'agenda') abriuAgenda = true;
+    if (e.tipo === 'horario') horario = e.valor;
     if (e.tipo === 'whatsapp') { whats++; soma(pecas, e.tattoo, 'whats', true); soma(cats, cat, 'whats', true); }
   }
   const curtidas = [...pecas.values()].filter((p) => p.curtiu);
@@ -33,13 +34,13 @@ export function analisar(lead) {
   const pontos = Math.min(100, Math.round(
     (whats ? 40 : 0) +
     Math.min(30, curtidas.length * 15) +
-    (quando === 'este-mes' ? 25 : quando === 'ate-3-meses' ? 12 : 0) +
+    (horario ? 25 : abriuAgenda ? 12 : 0) +
     Math.min(20, msPecas / 5000) +
     (sessoes.length > 1 ? 10 : 0)));
   return {
     pontos,
     temperatura: pontos >= 60 ? 'Quente' : pontos >= 25 ? 'Morno' : 'Frio',
-    ms, whats, quando, curtidas, visitas: sessoes.length,
+    ms, whats, horario, abriuAgenda, curtidas, visitas: sessoes.length,
     pecas: listaPecas, catalogos: listaCats,
     ultima: sessoes.at(-1)?.fim || lead.criado_em,
   };
@@ -64,8 +65,8 @@ export function resumir({ leads, aberturas, dias }, agora = Date.now()) {
       ['Abriram a página', aberturas],
       ['Deixaram nome e WhatsApp', novos.length],
       ['Entraram num catálogo', conta('catalogo')],
-      ['Abriram uma tattoo', conta('tattoo')],
-      ['Tocaram no WhatsApp', conta('whatsapp')],
+      ['Abriram a agenda', conta('agenda')],
+      ['Foram para o WhatsApp', conta('whatsapp')],
     ],
     pecas: juntar('pecas'), catalogos: juntar('catalogos'),
   };

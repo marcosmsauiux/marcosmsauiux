@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import { criarRastreio } from './rastreio.js';
-import { estudio, catalogos, tattoos, portfolio, depoimentos, duvidas, quando, achar, linkWhats } from './catalogo.js';
+import { estudio, catalogos, tattoos, portfolio, depoimentos, duvidas, achar, linkWhats } from './catalogo.js';
+import { criarAgenda } from './agenda.js';
 
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -23,7 +24,6 @@ const contexto = {
 const pedirSessao = async () => (await api.sessao({ visitante: memoria.ler('visitante'), ...contexto })).sessao;
 const rastreio = criarRastreio(api, pedirSessao);
 let curtidas = new Set(memoria.ler('curtidas') || []);
-let prazo = memoria.ler('quando');
 let dentro = false;
 
 const foto = (id, alt, extra = 'loading="lazy"') => `<img src="fotos/${id}.webp" alt="${esc(alt)}" width="352" height="352" ${extra}>`;
@@ -33,11 +33,13 @@ const OI = 'Oi, Marcos! Vi sua página e quero fazer uma tatuagem.';
 const valor = (c) => (c.preco == null
   ? '<p class="preco"><b>Valor sob consulta</b></p>'
   : `<p class="preco"><span>A partir de${c.exemplo ? ' (exemplo)' : ''}</span><b>${c.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })}</b></p>`);
+const ZAP = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z';
 const contar = (c) => tattoos.filter((t) => t.catalogo === c.id).length;
 
 /* ---------- Pop-up de cadastro ---------- */
 const popup = document.createElement('dialog');
 popup.id = 'cadastro';
+popup.className = 'folha';
 popup.setAttribute('aria-labelledby', 'cadastro-titulo');
 popup.innerHTML = `<button type="button" class="fechar" aria-label="Fechar">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -75,7 +77,7 @@ form.addEventListener('submit', async (ev) => {
   try {
     const r = await api.entrar({ nome: form.nome.value, whatsapp: form.whatsapp.value, ofertas: form.ofertas.checked, ...contexto });
     if (memoria.ler('visitante') !== r.visitante) {
-      curtidas = new Set(); prazo = null; memoria.apagar('curtidas'); memoria.apagar('quando');
+      curtidas = new Set(); memoria.apagar('curtidas');
     }
     memoria.gravar('visitante', r.visitante);
     memoria.gravar('nome', form.nome.value);
@@ -96,16 +98,52 @@ function entrar(sessao, rota) {
   if (rota && location.hash.slice(1) !== rota) location.hash = rota; else mostrar();
 }
 
+/* ---------- Agenda ---------- */
+const calendario = criarAgenda({
+  nome: () => memoria.ler('nome')?.trim(),
+  aoAbrir: (p) => { if (dentro) rastreio.marcar('agenda', { catalogo: p.catalogo, tattoo: p.tattoo }); },
+  aoEnviar(p, valor) {
+    if (!dentro) return;
+    rastreio.marcar('horario', { catalogo: p.catalogo, tattoo: p.tattoo, valor });
+    rastreio.marcar('whatsapp', { catalogo: p.catalogo, tattoo: p.tattoo, valor: 'agenda' });
+  },
+});
+function agendar(alvo) {
+  const [, tipo, id] = /^(catalogo|tattoo)-(.+)$/.exec(alvo) || [];
+  const t = tipo === 'tattoo' && achar(tattoos, id);
+  const c = achar(catalogos, t ? t.catalogo : id);
+  calendario.abrir(t ? { titulo: `${t.nome}, catálogo ${c.nome}`, assunto: `a tattoo "${t.nome}", do catálogo ${c.nome}`, foto: t.id, catalogo: c.id, tattoo: t.id }
+    : c ? { titulo: `Catálogo ${c.nome}`, assunto: `uma tattoo do catálogo ${c.nome}`, foto: c.capa, catalogo: c.id }
+      : { titulo: 'Horário para tatuar', assunto: 'uma tatuagem' });
+}
+
+// O balão do WhatsApp aparece uma vez por visita, nunca por cima de um pop-up.
+let dica = false;
+function mudarDica(sim) {
+  dica = sim;
+  const el = document.getElementById('dica');
+  if (el) el.hidden = !sim;
+}
+function mostrarDica() {
+  if (popup.open || calendario.aberta) return setTimeout(mostrarDica, 3000);
+  mudarDica(true);
+  setTimeout(mudarDica, 10000, false);
+}
+setTimeout(mostrarDica, 5000);
+
 /* ---------- Telas ---------- */
-const moldura = (miolo, msg, catalogo = '', tattoo = '') => `
+const moldura = (miolo, msg, catalogo = '') => `
   <header class="topo"><div class="faixa"><a class="marca-nome" href="#inicio">${estudio.nome}</a>
-    <nav aria-label="Seções"><a href="#portfolio">Portfólio</a><a href="#catalogos">Catálogos</a><a href="#sobre">Sobre</a><a href="#duvidas">Dúvidas</a></nav>
-    <a class="botao vazado menor" ${externo} data-zap="topo" data-c="${catalogo}" data-t="${tattoo}" href="${zap(msg)}">WhatsApp</a></div></header>
+    <nav aria-label="Seções"><a href="#portfolio">Portfólio</a><a href="#catalogos">Catálogos</a><a href="#duvidas">Dúvidas</a></nav>
+    <button class="botao vazado menor" data-agendar="${catalogo ? `catalogo-${catalogo}` : ''}">Agendar</button></div></header>
   <main>${miolo}</main>
   <footer><div class="faixa"><span>${estudio.nome}, ${estudio.cidade}, MG</span><a ${externo} data-insta href="https://www.instagram.com/${estudio.instagram}">Instagram</a>
-    <a href="#privacidade">Privacidade</a></div></footer>`;
+    <a href="#privacidade">Privacidade</a></div></footer>
+  <div class="dica" id="dica" ${dica ? '' : 'hidden'}><a ${externo} data-zap="dica" data-c="${catalogo}" href="${zap('Oi, Marcos! Tenho uma dúvida sobre tatuagem.')}">Tire suas dúvidas aqui</a>
+    <button data-fechar-dica aria-label="Fechar aviso">${seta('M7 7l10 10M17 7L7 17')}</button></div>
+  <a class="flutuante" ${externo} data-zap="flutuante" data-c="${catalogo}" href="${zap(msg)}" aria-label="Chamar no WhatsApp"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="${ZAP}"/></svg></a>`;
+const setas = (alvo) => `<div class="setas"><button data-rolar="-1" data-alvo="${alvo}" aria-label="Anterior">${seta('M15 5l-7 7 7 7')}</button><button data-rolar="1" data-alvo="${alvo}" aria-label="Próxima">${seta('M9 5l7 7-7 7')}</button></div>`;
 
-const cartao = (t) => `<a href="#tattoo-${t.id}" class="${curtidas.has(t.id) ? 'curtida' : ''}">${foto(t.id, t.nome)}<span>${esc(t.nome)}</span></a>`;
 const espaco = (titulo, dica) => `<div class="espaco"><b>${titulo}</b><span>${dica}</span></div>`;
 
 function secaoDepoimentos() {
@@ -179,59 +217,43 @@ const telas = {
   inicio() {
     const minhas = tattoos.filter((t) => curtidas.has(t.id));
     const msg = minhas.length ? `Oi, Marcos! Gostei destas no seu catálogo: ${minhas.map((t) => t.nome).join(', ')}. Queria um orçamento.` : OI;
-    const retrato = estudio.foto
-      ? `<img src="fotos/${esc(estudio.foto)}" alt="${estudio.nome}">`
-      : estudio.rascunho ? espaco('Sua foto', 'De preferência tatuando, na vertical') : '';
     return moldura(`
       <section class="capa faixa" id="inicio">
         <div class="capa-foto">${estudio.foto ? `<img src="fotos/${esc(estudio.foto)}" alt="${estudio.nome}">` : foto(estudio.capa, achar(tattoos, estudio.capa).nome, 'fetchpriority="high"')}</div>
         <div><h1 tabindex="-1">${estudio.nome}</h1><p>Tatuador em ${estudio.cidade}. Blackwork, floral e geometria.</p>
-          <div class="acoes"><a class="botao" href="#catalogos">Ver catálogos</a><a class="botao vazado" ${externo} data-zap="capa" href="${zap(OI)}">Agendar pelo WhatsApp</a></div></div>
+          <div class="acoes"><a class="botao" href="#catalogos">Ver catálogos</a><button class="botao vazado" data-agendar="">Agendar horário</button></div></div>
       </section>
-      <section id="portfolio" data-secao><div class="faixa titulo"><h2>Portfólio</h2><div class="setas"><button data-rolar="-1" aria-label="Fotos anteriores">${seta('M15 5l-7 7 7 7')}</button><button data-rolar="1" aria-label="Próximas fotos">${seta('M9 5l7 7-7 7')}</button></div></div>
-        <div class="trilho fotos" tabindex="0" aria-label="Fotos do portfólio">${portfolio.map((id) => `<a href="#tattoo-${id}">${foto(id, achar(tattoos, id).nome)}</a>`).join('')}</div></section>
+      <section id="portfolio" data-secao><div class="faixa titulo"><h2>Portfólio</h2>${setas('portfolio-fotos')}</div>
+        <div class="trilho fotos" id="portfolio-fotos" tabindex="0" aria-label="Fotos do portfólio">${portfolio.map((id) => `<a href="#tattoo-${id}">${foto(id, achar(tattoos, id).nome)}</a>`).join('')}</div></section>
       ${secaoDepoimentos()}
       <section id="catalogos" data-secao><div class="faixa"><h2>Catálogos disponíveis</h2><p class="intro">Escolha pelo valor e pela região. Dentro de cada um estão as tattoos.</p>
         <div class="lista-cat">${catalogos.map((c) => `<article>
           <a class="cat-foto" href="#catalogo-${c.id}" tabindex="-1" aria-hidden="true">${foto(c.capa, '')}</a>
           <div><h3>${esc(c.nome)}</h3><p>${esc(c.texto)}</p>${valor(c)}
           <a class="botao" href="#catalogo-${c.id}">Ver ${contar(c)} tattoos</a>
-          <a class="botao simples" ${externo} data-zap="catalogo" data-c="${c.id}" href="${zap(`Oi, Marcos! Quero agendar uma tattoo do catálogo ${c.nome}.`)}">Agendar este catálogo</a></div></article>`).join('')}</div>
-        ${minhas.length ? `<h2 class="curtidas-titulo">Suas curtidas</h2><div class="grade">${minhas.map(cartao).join('')}</div>` : ''}</div></section>
-      <section class="banda" id="sobre" data-secao><div class="faixa sobre ${retrato ? '' : 'so-texto'}">${retrato}<div><h2>Sobre mim</h2>
-        <p>Sou ${estudio.nome}, tatuador em ${estudio.cidade}, Minas Gerais. Trabalho com blackwork, floral e geometria.</p>
-        <p>Você escolhe uma referência no catálogo, me conta a região e o tamanho, e eu passo o orçamento pelo WhatsApp.</p>
-        <a class="botao vazado" ${externo} data-insta href="https://www.instagram.com/${estudio.instagram}">Ver meu Instagram</a></div></div></section>
+          <button class="botao simples" data-agendar="catalogo-${c.id}">Agendar este catálogo</button></div></article>`).join('')}</div>
+        ${minhas.length ? '<h2 class="curtidas-titulo">Suas curtidas</h2>' : ''}</div>
+        ${minhas.length ? `<div class="trilho fotos" tabindex="0" aria-label="Tattoos que você curtiu">${minhas.map((t) => `<a href="#tattoo-${t.id}">${foto(t.id, t.nome)}</a>`).join('')}</div>` : ''}</section>
       ${secaoDuvidas()}
       <section><div class="faixa"><div class="fecho"><h2>${minhas.length ? 'Peça orçamento das que você curtiu' : 'Vamos criar sua próxima tattoo?'}</h2>
         <a class="botao" ${externo} data-zap="fecho" href="${zap(msg)}">${minhas.length ? 'Enviar minhas curtidas' : 'Chamar no WhatsApp'}</a></div></div></section>`, msg);
   },
   catalogo(c) {
-    const msg = `Oi, Marcos! Vi o catálogo ${c.nome} e quero fazer uma tatuagem.`;
-    return moldura(`<div class="faixa abre"><a class="voltar" href="#catalogos">${seta('M15 5l-7 7 7 7')}Catálogos</a><h1 tabindex="-1">${esc(c.nome)}</h1><p>${esc(c.texto)}</p>${valor(c)}</div>
-      <div class="faixa grade">${tattoos.filter((t) => t.catalogo === c.id).map(cartao).join('')}</div>
-      <section><div class="faixa"><div class="fecho"><h2>Não achou a sua?</h2><a class="botao" ${externo} data-zap="fecho" data-c="${c.id}" href="${zap(msg)}">Contar minha ideia</a></div></div></section>`, msg, c.id);
-  },
-  tattoo(t) {
-    const c = achar(catalogos, t.catalogo);
-    const irmas = tattoos.filter((x) => x.catalogo === t.catalogo);
-    const i = irmas.indexOf(t), prox = irmas[(i + 1) % irmas.length], ant = irmas[(i - 1 + irmas.length) % irmas.length];
-    const msg = `Oi, Marcos! Quero a tattoo "${t.nome}", do catálogo ${c.nome}.`;
-    return moldura(`<div class="faixa"><a class="voltar" href="#catalogo-${c.id}">${seta('M15 5l-7 7 7 7')}${esc(c.nome)}</a></div>
-      <article class="faixa peca">${foto(t.id, t.nome, '')}
-      <div class="texto"><h1 tabindex="-1">${esc(t.nome)}</h1>
-        ${t.local ? `<p>Feita em: ${esc(t.local.toLowerCase())}</p>` : ''}${valor(c)}
-        <a class="botao" ${externo} data-zap="peca" data-c="${c.id}" data-t="${t.id}" href="${zap(msg)}">Quero esta tattoo</a>
-        <button class="botao vazado" id="curtir" aria-pressed="${curtidas.has(t.id)}">${curtidas.has(t.id) ? 'Curtida' : 'Curtir'}</button>
-        <fieldset class="quando"><legend>Para quando você quer tatuar?</legend>${quando.map((q) =>
-          `<button type="button" data-quando="${q.id}" aria-pressed="${prazo === q.id}">${q.nome}</button>`).join('')}</fieldset>
-        <div class="par"><a class="voltar" href="#tattoo-${ant.id}">Anterior</a><a class="voltar" href="#tattoo-${prox.id}">Próxima</a></div>
-      </div></article>`, msg, c.id, t.id);
+    const lista = tattoos.filter((t) => t.catalogo === c.id);
+    return moldura(`<div class="faixa abre"><a class="voltar" href="#catalogos">${seta('M15 5l-7 7 7 7')}Catálogos</a>
+        <h1 tabindex="-1">${esc(c.nome)}</h1>${valor(c)}</div>
+      <div class="faixa titulo passar"><p aria-live="polite"><span id="posicao">1</span> de ${lista.length}</p>${setas('carrossel')}</div>
+      <div class="carrossel" id="carrossel" tabindex="0" aria-label="Tattoos do catálogo ${esc(c.nome)}">${lista.map((t) => `<article data-slide="${t.id}">
+        ${foto(t.id, t.nome, '')}<div><h2>${esc(t.nome)}</h2><p>${t.local ? `Feita em: ${esc(t.local.toLowerCase())}` : esc(c.texto)}</p>
+        <button class="botao" data-agendar="tattoo-${t.id}">Agendar esta tattoo</button>
+        <button class="botao vazado" data-curtir="${t.id}" aria-pressed="${curtidas.has(t.id)}">${curtidas.has(t.id) ? 'Curtida' : 'Curtir'}</button></div></article>`).join('')}</div>
+      <section><div class="faixa"><div class="fecho"><h2>Não achou a sua?</h2><a class="botao" ${externo} data-zap="fecho" data-c="${c.id}" href="${zap(`Oi, Marcos! Vi o catálogo ${c.nome} e tenho uma ideia de tatuagem.`)}">Contar minha ideia</a></div></div></section>`,
+    `Oi, Marcos! Vi o catálogo ${c.nome} e quero fazer uma tatuagem.`, c.id);
   },
   privacidade() {
     const msg = 'Oi, Marcos! Quero apagar meus dados da sua página.';
     return moldura(`<article class="faixa leitura"><a class="voltar" href="#inicio">${seta('M15 5l-7 7 7 7')}Voltar</a><h1 tabindex="-1">Como uso seus dados</h1>
-      <h2>O que guardo</h2><p>Seu nome, seu WhatsApp, as seções, os catálogos e as tattoos que você abriu, o tempo em cada tela, suas curtidas, os toques nos botões, de qual anúncio ou site você veio e se usou celular ou computador.</p>
+      <h2>O que guardo</h2><p>Seu nome, seu WhatsApp, as seções, os catálogos e as tattoos que você abriu, o tempo em cada tela, suas curtidas, o dia e o horário que você escolheu, os toques nos botões, de qual anúncio ou site você veio e se usou celular ou computador.</p>
       <h2>Quando começa</h2><p>Só depois que você preenche o cadastro. Antes disso, a página apenas soma uma visita anônima no total do dia.</p>
       <h2>Para que uso</h2><p>Para entender do que você gosta e te atender. Mensagens com desconto só vão para quem marcou essa opção.</p>
       <h2>Quem vê</h2><p>Só eu, ${estudio.nome}. Não vendo nem repasso seus dados para outras empresas. Eles ficam no serviço de hospedagem que mantém esta página no ar.</p>
@@ -242,7 +264,7 @@ const telas = {
 function seta(d) { return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`; }
 
 /* ---------- Navegação ---------- */
-const SECOES = ['portfolio', 'depoimentos', 'catalogos', 'sobre', 'duvidas'];
+const SECOES = ['portfolio', 'depoimentos', 'catalogos', 'duvidas'];
 const vistas = new Set();
 const olheiro = new IntersectionObserver((lista) => {
   for (const x of lista) if (x.isIntersecting) {
@@ -264,23 +286,60 @@ function mostrar() {
     history.replaceState(null, '', '#catalogos');
     return pedirCadastro(rota);
   }
-  const nome = item ? tipo : rota === 'privacidade' ? 'privacidade' : 'inicio';
+  // O link de uma tattoo abre o catálogo dela, já parado nesse card.
+  const t = tipo === 'tattoo' ? item : null;
+  const c = t ? achar(catalogos, t.catalogo) : item;
+  const nome = c ? 'catalogo' : rota === 'privacidade' ? 'privacidade' : 'inicio';
   const primeira = telaAtual === null;
-  const chave = item ? rota : nome;
+  const chave = c ? `catalogo-${c.id}` : nome;
   if (telaAtual !== chave) {
-    desenhar(nome, item);
+    desenhar(nome, c);
     telaAtual = chave;
-    rastreio.abrir(nome, { catalogo: tipo === 'catalogo' && item ? id : item?.catalogo, tattoo: tipo === 'tattoo' && item ? id : null });
+    rastreio.abrir(nome, { catalogo: c?.id });
     if (!primeira) app.querySelector('h1')?.focus({ preventScroll: true });
   }
   if (nome === 'inicio' && SECOES.includes(rota)) document.getElementById(rota)?.scrollIntoView();
   else scrollTo(0, 0);
+  if (c) {
+    const slide = t && app.querySelector(`[data-slide="${t.id}"]`);
+    if (slide) irPara(slide, 'instant');
+    acompanharSlides();
+  }
 }
 function desenhar(nome, item) {
   olheiro.disconnect();
+  olhaSlide?.disconnect();
+  clearTimeout(parado);
   app.innerHTML = telas[nome](item);
   telaAtual = nome;
   for (const s of app.querySelectorAll('[data-secao]')) olheiro.observe(s);
+}
+
+/* ---------- Carrossel ---------- */
+let parado, olhaSlide, slideAtual = null;
+const irPara = (slide, behavior) => slide.parentElement.scrollTo({ left: slide.offsetLeft - slide.parentElement.firstElementChild.offsetLeft, behavior });
+const aoPassar = (lista) => {
+  for (const x of lista) if (x.isIntersecting) {
+    const s = x.target, irmaos = [...s.parentElement.children], i = irmaos.indexOf(s);
+    slideAtual = s;
+    document.getElementById('posicao').textContent = i + 1;
+    app.querySelector('[data-rolar="-1"]').disabled = i === 0;
+    app.querySelector('[data-rolar="1"]').disabled = i === irmaos.length - 1;
+    // Só conta como "viu" quem para no card, não quem passa por ele.
+    clearTimeout(parado);
+    parado = setTimeout(() => {
+      const t = achar(tattoos, s.dataset.slide);
+      if (vendo !== t.id) { vendo = t.id; rastreio.abrir('tattoo', { catalogo: t.catalogo, tattoo: t.id }); }
+    }, 700);
+  }
+};
+let vendo = null;
+function acompanharSlides() {
+  olhaSlide?.disconnect();
+  vendo = null;
+  // Mede dentro do carrossel: em tela baixa o card nunca caberia 60% na janela.
+  olhaSlide = new IntersectionObserver(aoPassar, { root: document.getElementById('carrossel'), threshold: .6 });
+  for (const s of app.querySelectorAll('[data-slide]')) olhaSlide.observe(s);
 }
 
 app.addEventListener('click', (ev) => {
@@ -291,11 +350,20 @@ app.addEventListener('click', (ev) => {
   const z = alvo('[data-zap]');
   if (z && dentro) rastreio.marcar('whatsapp', { catalogo: z.dataset.c || null, tattoo: z.dataset.t || null, valor: z.dataset.zap });
   if (alvo('[data-insta]') && dentro) rastreio.marcar('instagram');
+  if (alvo('[data-fechar-dica]') || z) mudarDica(false);
+  const ag = alvo('[data-agendar]');
+  if (ag) return agendar(ag.dataset.agendar);
   const r = alvo('[data-rolar]');
-  if (r) { const t = app.querySelector('.fotos'); t.scrollBy({ left: r.dataset.rolar * t.clientWidth * .8 }); }
-  const t = achar(tattoos, (telaAtual || '').replace('tattoo-', ''));
-  const curtir = alvo('#curtir');
-  if (curtir && t) {
+  if (r) {
+    const trilho = document.getElementById(r.dataset.alvo);
+    if (r.dataset.alvo === 'carrossel') {
+      const prox = slideAtual?.[r.dataset.rolar > 0 ? 'nextElementSibling' : 'previousElementSibling'];
+      if (prox) irPara(prox);
+    } else trilho.scrollBy({ left: r.dataset.rolar * trilho.clientWidth * .8 });
+  }
+  const curtir = alvo('[data-curtir]');
+  if (curtir) {
+    const t = achar(tattoos, curtir.dataset.curtir);
     const sim = !curtidas.has(t.id);
     curtidas[sim ? 'add' : 'delete'](t.id);
     memoria.gravar('curtidas', [...curtidas]);
@@ -305,20 +373,13 @@ app.addEventListener('click', (ev) => {
   }
   const dv = alvo('[data-duvida]');
   if (dv) { if (dentro) rastreio.marcar('duvida', { valor: dv.dataset.duvida }); perguntar(dv.dataset.duvida); }
-  const q = alvo('[data-quando]');
-  if (q) {
-    prazo = q.dataset.quando;
-    memoria.gravar('quando', prazo);
-    for (const b of app.querySelectorAll('[data-quando]')) b.setAttribute('aria-pressed', b === q);
-    rastreio.marcar('quando', { catalogo: t?.catalogo, tattoo: t?.id, valor: prazo });
-  }
 });
 addEventListener('hashchange', mostrar);
 
 function visitanteNovo() {
   mostrar();
   // Um respiro para a pessoa ver de quem é a página antes do pop-up.
-  if (telaAtual === 'inicio') setTimeout(() => { if (!dentro && telaAtual === 'inicio') pedirCadastro(destino); }, 1500);
+  if (telaAtual === 'inicio') setTimeout(() => { if (!dentro && telaAtual === 'inicio' && !calendario.aberta) pedirCadastro(destino); }, 1500);
 }
 if (memoria.ler('visitante')) {
   pedirSessao().then((s) => entrar(s), (e) => {
