@@ -1,7 +1,7 @@
 // Só para a demonstração: mesmo contrato da API, guardado neste navegador.
 import { tattoos, achar } from './catalogo.js';
 
-const K = 'vitrine-demo-3';
+const K = 'vitrine-demo-4';
 let mem;
 const ler = () => { if (mem) return mem; try { mem = JSON.parse(localStorage.getItem(K)); } catch { /* sem armazenamento */ } return mem ||= semente(); };
 const gravar = () => { try { localStorage.setItem(K, JSON.stringify(mem)); } catch { /* idem */ } };
@@ -14,9 +14,9 @@ function semente() {
   const pedido = `${daqui.getFullYear()}-${String(daqui.getMonth() + 1).padStart(2, '0')}-${String(daqui.getDate()).padStart(2, '0')}_1400`;
   // [nome, número, ofertas, horas atrás, origem, anúncio, passos [tipo, alvo, segundos]]
   const base = [
-    ['Exemplo Ana', '5537900000001', true, 3, 'instagram', 'video-1', [['inicio', null, 9], ['secao', 'depoimentos', 0], ['catalogo', 'antebraco', 38], ['tattoo', 'beija-flor', 71], ['curtiu', 'beija-flor', 0], ['agenda', 'beija-flor', 0], ['horario', 'beija-flor', 0], ['tattoo', 'buque', 26], ['whatsapp', 'beija-flor', 0]]],
-    ['Exemplo Bruno', '5537900000002', true, 20, 'instagram', 'video-1', [['inicio', null, 14], ['catalogo', 'antebraco', 52], ['tattoo', 'lobo-geometrico', 64], ['curtiu', 'lobo-geometrico', 0], ['tattoo', 'olho-geometrico', 33], ['curtiu', 'olho-geometrico', 0], ['agenda', 'olho-geometrico', 0]]],
-    ['Exemplo Carla', '5537900000003', false, 30, 'facebook', 'foto-2', [['inicio', null, 6], ['catalogo', 'costas-mao-pescoco', 21], ['tattoo', 'fases-da-lua', 45], ['curtiu', 'fases-da-lua', 0]]],
+    ['Exemplo Ana', '5537900000001', true, 3, 'instagram', 'video-1', [['inicio', null, 9], ['secao', 'depoimentos', 0], ['catalogo', 'antebraco', 38], ['tattoo', 'beija-flor', 71], ['agenda', 'beija-flor', 0], ['horario', 'beija-flor', 0], ['tattoo', 'buque', 26], ['whatsapp', 'beija-flor', 0]]],
+    ['Exemplo Bruno', '5537900000002', true, 20, 'instagram', 'video-1', [['inicio', null, 14], ['catalogo', 'antebraco', 52], ['tattoo', 'lobo-geometrico', 64], ['tattoo', 'olho-geometrico', 33], ['agenda', 'olho-geometrico', 0]]],
+    ['Exemplo Carla', '5537900000003', false, 30, 'facebook', 'foto-2', [['inicio', null, 6], ['catalogo', 'costas-mao-pescoco', 21], ['tattoo', 'fases-da-lua', 45]]],
     ['Exemplo Diego', '5537900000004', true, 52, 'google', null, [['inicio', null, 11], ['catalogo', 'fechamento', 17]]],
   ];
   return {

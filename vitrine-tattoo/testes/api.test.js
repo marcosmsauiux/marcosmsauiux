@@ -73,10 +73,10 @@ test('uma sessão não altera evento de outra', async () => {
 test('descarta evento malformado, mantém a ordem e recusa sessão inexistente', async () => {
   const { sessao } = await entrar();
   const eventos = [{ id: 'x', tipo: 'inicio' }, { id: uuid(), tipo: 'hack' }, null,
-    { id: uuid(), tipo: 'inicio', ms: 1e12 }, { id: uuid(), tipo: 'curtiu', tattoo: '<b>' }];
+    { id: uuid(), tipo: 'inicio', ms: 1e12 }, { id: uuid(), tipo: 'agenda', tattoo: '<b>' }];
   assert.equal((await pedir('eventos', { sessao, eventos })).status, 204);
   assert.deepEqual(await q('select tipo, tattoo, ms from eventos order by criado_em'),
-    [{ tipo: 'inicio', tattoo: null, ms: 3600000 }, { tipo: 'curtiu', tattoo: null, ms: 0 }]);
+    [{ tipo: 'inicio', tattoo: null, ms: 3600000 }, { tipo: 'agenda', tattoo: null, ms: 0 }]);
   assert.equal((await pedir('eventos', { sessao: uuid(), eventos: [] })).status, 404);
 });
 

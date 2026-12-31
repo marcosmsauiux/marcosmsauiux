@@ -14,11 +14,11 @@ test('tempo longo sozinho não deixa ninguém quente', () => {
   assert.equal(a.temperatura, 'Frio');
 });
 
-test('pedido e curtida pesam mais que tempo na preferência', () => {
+test('pedido e agenda pesam mais que tempo na preferência', () => {
   const a = analisar(lead(
     { tipo: 'tattoo', tattoo: 'gnomo', ms: 40_000 },
-    { tipo: 'tattoo', tattoo: 'buque', ms: 5000 }, { tipo: 'curtiu', tattoo: 'buque' },
-    { tipo: 'agenda' }, { tipo: 'horario', valor: '2027-01-05_1400' }, { tipo: 'whatsapp', tattoo: 'buque', catalogo: 'antebraco' }));
+    { tipo: 'tattoo', tattoo: 'buque', ms: 5000 }, { tipo: 'agenda', tattoo: 'buque' },
+    { tipo: 'horario', valor: '2027-01-05_1400' }, { tipo: 'whatsapp', tattoo: 'buque', catalogo: 'antebraco' }));
   assert.equal(a.pecas[0].id, 'buque');
   assert.equal(a.catalogos[0].id, 'antebraco');
   assert.equal(a.temperatura, 'Quente');
@@ -38,13 +38,7 @@ test('agenda só oferece dia aberto e o pedido sai com data por extenso', () => 
   assert.match(m, /Dia: terça-feira, 5 de janeiro de 2027\nHorário: 14:00/);
 });
 
-test('descurtir desfaz a curtida', () => {
-  const a = analisar(lead({ tipo: 'curtiu', tattoo: 'buque' }, { tipo: 'descurtiu', tattoo: 'buque' }));
-  assert.equal(a.curtidas.length, 0);
-  assert.equal(a.pontos, 0);
-});
-
-test('mensagem cita só o que a pessoa curtiu, nunca o tempo', () => {
+test('mensagem cita só o que a pessoa pediu, nunca o tempo', () => {
   const l = lead({ tipo: 'tattoo', tattoo: 'gnomo', ms: 90_000 });
   const m = mensagem(l, analisar(l), 10, 7, new Date('2027-01-01T15:00:00Z'));
   assert.match(m, /^Oi, Ana!/);

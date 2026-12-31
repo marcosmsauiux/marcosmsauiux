@@ -20,10 +20,10 @@ export const lerHorario = (v) => v.replace(/^\d{4}-(\d\d)-(\d\d)_(\d\d)(\d\d)$/,
 
 export function mensagem(lead, a, desconto, prazoDias, agora = new Date()) {
   const primeiro = lead.nome.trim().split(/\s+/)[0];
-  const peca = a.pecas.find((p) => p.whats || p.curtiu);
+  const peca = a.pecas.find((p) => p.whats || p.agenda);
   const cat = a.catalogos[0];
-  // Só cita o que a pessoa fez de propósito (curtir, pedir). Tempo de tela não entra na mensagem.
-  const gancho = peca ? `Você gostou da "${nomeT(peca.id)}" no meu catálogo.`
+  // Só cita o que a pessoa fez de propósito (abrir a agenda, pedir). Tempo de tela não entra na mensagem.
+  const gancho = peca ? `Você se interessou pela tattoo "${nomeT(peca.id)}" do meu catálogo.`
     : cat ? `Você passou pelo meu catálogo ${nomeC(cat.id)}.` : 'Você passou pelo meu catálogo.';
   const oferta = desconto > 0
     ? `Consigo ${desconto}% de desconto para você, fechando até ${dia(+agora + prazoDias * 864e5)}.`
@@ -40,8 +40,6 @@ const PASSO = {
   catalogo: (e) => `Entrou no catálogo ${nomeC(e.catalogo)}`,
   tattoo: (e) => `Olhou ${nomeT(e.tattoo)}`,
   privacidade: () => 'Leu a página de privacidade',
-  curtiu: (e) => `Curtiu ${nomeT(e.tattoo)}`,
-  descurtiu: (e) => `Tirou a curtida de ${nomeT(e.tattoo)}`,
   agenda: (e) => `Abriu a agenda${e.tattoo ? ` para ${nomeT(e.tattoo)}` : ''}`,
   horario: (e) => `Pediu ${lerHorario(e.valor)}`,
   whatsapp: (e) => `Tocou no WhatsApp${e.tattoo ? ` em ${nomeT(e.tattoo)}` : e.catalogo ? ` no catálogo ${nomeC(e.catalogo)}` : ''}`,
@@ -124,7 +122,7 @@ export function montarPainel(el, api) {
       <section class="faixa quadros">
         <div><h2>Até onde chegam</h2>${barras(r.funil, (x) => x[1], (x) => [x[0], x[1]])}</div>
         <div><h2>Catálogos por atenção</h2>${r.catalogos.length ? barras(r.catalogos, (x) => x.ms, (x) => [nomeC(x.id), tempo(x.ms)], (x) => plural(x.pessoas, 'pessoa', 'pessoas') + (x.whats ? `, ${plural(x.whats, 'chamou', 'chamaram')}` : '')) : '<p>Sem visitas ainda.</p>'}</div>
-        <div><h2>Tattoos por atenção</h2>${r.pecas.length ? barras(r.pecas.slice(0, 6), (x) => x.ms, (x) => [nomeT(x.id), tempo(x.ms)], (x) => plural(x.pessoas, 'pessoa', 'pessoas') + (x.curtidas ? `, ${plural(x.curtidas, 'curtida', 'curtidas')}` : '')) : '<p>Sem visitas ainda.</p>'}</div>
+        <div><h2>Tattoos por atenção</h2>${r.pecas.length ? barras(r.pecas.slice(0, 6), (x) => x.ms, (x) => [nomeT(x.id), tempo(x.ms)], (x) => plural(x.pessoas, 'pessoa', 'pessoas') + (x.agendas ? `, ${plural(x.agendas, 'abriu a agenda', 'abriram a agenda')}` : '')) : '<p>Sem visitas ainda.</p>'}</div>
       </section>
       <section class="faixa leads"><h2>Pessoas</h2>
         <div class="filtros">${Object.entries(filtros).map(([k, [n, f]]) => `<button data-filtro="${k}" aria-pressed="${k === filtro}">${n} (${leads.filter(f).length})</button>`).join('')}</div>

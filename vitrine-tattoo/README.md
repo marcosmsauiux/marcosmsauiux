@@ -32,14 +32,14 @@ As fotos atuais são recortes provisórios de prints do Instagram, com 352 px. T
 | Tempo por catálogo e tattoo | A tattoo conta quando a pessoa para no card por 0,7 s. Só com a página visível; para após 45 s sem toque |
 | Entrada e saída | Saída é o último sinal do navegador |
 | Visitas | Voltar em menos de 30 min continua a mesma visita |
-| Ações | Seções vistas, dúvidas abertas, curtir, abrir a agenda, dia e horário pedidos, WhatsApp, Instagram |
+| Ações | Seções vistas, dúvidas abertas, abrir a agenda, dia e horário pedidos, WhatsApp, Instagram |
 | Origem | UTM, clique do Meta ou site anterior |
 
 Antes do cadastro só existe um contador anônimo por dia.
 
 ### Temperatura (0 a 100)
 
-WhatsApp 40; curtida 15 cada, até 30; pediu dia e horário 25, só abriu a agenda 12; tempo vendo tattoos até 20; voltou outro dia ou depois de 30 min 10. Quente a partir de 60, morno a partir de 25. Os pesos são um ponto de partida: ajuste em `public/js/interesse.js` quando houver agendamentos para comparar.
+WhatsApp 40; pediu dia e horário 30, só abriu a agenda 15; tempo vendo tattoos até 20; voltou outro dia ou depois de 30 min 10. Quente a partir de 60, morno a partir de 25. Os pesos são um ponto de partida: ajuste em `public/js/interesse.js` quando houver agendamentos para comparar.
 
 ## Rodar local
 
