@@ -1,0 +1,45 @@
+# Vitrine tattoo
+
+Catálogo de tatuagens com cadastro (nome e WhatsApp), rastreio de interesse e painel de follow-up.
+
+- `/`: vitrine que o cliente vê
+- `/painel`: quem entrou, o que viu, por quanto tempo, e a mensagem pronta para chamar
+
+## Editar o catálogo
+
+Tudo em `public/js/catalogo.js`. Para incluir uma tattoo, salve a foto em `public/fotos/<id>.webp` e acrescente uma linha. Não mude o `id` de um item já publicado: é ele que liga o histórico à tattoo.
+
+As fotos atuais são recortes provisórios de prints do Instagram, com 352 px. Troque pelas originais (quadradas, 1200 px).
+
+## Colocar no ar
+
+1. Crie um Postgres (Supabase ou Neon) e rode `banco/esquema.sql`.
+2. Importe o repositório na Vercel com Root Directory `vitrine-tattoo`.
+3. Configure as variáveis de `.env.exemplo`. No Supabase, `DATABASE_CA` é obrigatório.
+4. Nos anúncios, use `?utm_source=instagram&utm_campaign=NOME&utm_content=ANUNCIO`.
+
+## O que é medido
+
+| Dado | Como |
+| --- | --- |
+| Tempo por catálogo e tattoo | Só com a página visível; para após 45 s sem toque |
+| Entrada e saída | Saída é o último sinal do navegador |
+| Visitas | Voltar em menos de 30 min continua a mesma visita |
+| Ações | Curtir, prazo para tatuar, WhatsApp, Instagram |
+| Origem | UTM, clique do Meta ou site anterior |
+
+Antes do cadastro só existe um contador anônimo por dia.
+
+### Temperatura (0 a 100)
+
+WhatsApp 40; curtida 15 cada, até 30; quer tatuar este mês 25, em até 3 meses 12; tempo vendo tattoos até 20; voltou outro dia ou depois de 30 min 10. Quente a partir de 60, morno a partir de 25. Os pesos são um ponto de partida: ajuste em `public/js/interesse.js` quando houver agendamentos para comparar.
+
+## Rodar local
+
+```sh
+npm install
+cp .env.exemplo .env   # preencha
+npm run dev
+npm run demo           # gera demo/saida, versão sem servidor
+DATABASE_URL=postgres://postgres@localhost/teste npm test   # apaga as tabelas do banco "teste"
+```

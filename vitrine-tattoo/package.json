@@ -1,0 +1,12 @@
+{
+  "name": "vitrine-tattoo",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node dev.js",
+    "test": "node --test testes/*.test.js",
+    "demo": "node demo/montar.js"
+  },
+  "dependencies": { "pg": "^8.13.0" }
+}

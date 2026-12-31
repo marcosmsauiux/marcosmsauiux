@@ -1,0 +1,5 @@
+node_modules/
+.env*
+!.env.exemplo
+demo/saida/
+.vercel/
