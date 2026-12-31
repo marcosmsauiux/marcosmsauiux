@@ -8,6 +8,8 @@ export const estudio = {
   // Sua foto em public/fotos/, por exemplo 'marcos.webp'. Sem ela, a capa usa uma tattoo.
   foto: null,
   capa: 'olho-sol',
+  // Rosto que aparece na conversa das dúvidas.
+  avatar: 'avatar.webp',
   // true mostra os espaços que ainda faltam preencher. Só a demonstração liga isso.
   rascunho: false,
 };

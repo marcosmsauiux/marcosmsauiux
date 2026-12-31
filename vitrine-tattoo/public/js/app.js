@@ -78,6 +78,7 @@ form.addEventListener('submit', async (ev) => {
       curtidas = new Set(); prazo = null; memoria.apagar('curtidas'); memoria.apagar('quando');
     }
     memoria.gravar('visitante', r.visitante);
+    memoria.gravar('nome', form.nome.value);
     popup.close();
     form.reset();
     entrar(r.sessao, destino || 'catalogos');
@@ -115,11 +116,63 @@ function secaoDepoimentos() {
   return `<section class="banda" id="depoimentos" data-secao><div class="faixa"><h2>Quem já tatuou comigo</h2></div><div class="trilho relatos">${itens}</div></section>`;
 }
 
+/* ---------- Dúvidas em formato de conversa ---------- */
+const papo = { falas: [], digitando: false, comecou: false };
+const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const listaDuvidas = duvidas.filter((d) => d.resposta || estudio.rascunho);
+const ICONE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></svg>';
+
+function avatar(eu) {
+  if (eu) return `<img class="avatar" src="fotos/${esc(estudio.avatar)}" alt="" width="40" height="40">`;
+  const nome = memoria.ler('nome');
+  return `<span class="avatar" aria-hidden="true">${nome ? esc([...nome.trim()][0].toUpperCase()) : ICONE}</span>`;
+}
+const balao = (f, nova) => `<div class="fala ${f.eu ? 'dele' : 'minha'} ${nova ? 'nova' : ''}">${avatar(f.eu)}
+  <p><span class="oculto">${f.eu ? estudio.nome : 'Você'}: </span>${esc(f.texto)}<time>${f.hora}</time></p></div>`;
+const DIGITANDO = () => `<div class="fala dele nova">${avatar(true)}<p class="pontos"><span class="oculto">Digitando</span><i></i><i></i><i></i></p></div>`;
+const opcoes = () => listaDuvidas.filter((d) => !papo.falas.some((f) => f.id === d.id))
+  .map((d) => `<button data-duvida="${d.id}" ${papo.digitando ? 'disabled' : ''}>${esc(d.pergunta)}</button>`).join('');
+
 function secaoDuvidas() {
-  const lista = duvidas.filter((d) => d.resposta || estudio.rascunho);
-  if (!lista.length) return '';
-  return `<section id="duvidas" data-secao><div class="faixa estreita"><h2>Dúvidas</h2>${lista.map((d) =>
-    `<details data-duvida="${d.id}"><summary>${esc(d.pergunta)}</summary><p>${esc(d.resposta || 'Falta a sua resposta. Enquanto estiver vazia, esta pergunta não aparece para o cliente.')}</p></details>`).join('')}</div></section>`;
+  if (!listaDuvidas.length) return '';
+  return `<section id="duvidas" data-secao><div class="faixa estreita"><h2>Dúvidas</h2>
+    <div class="papo"><div class="papo-topo">${avatar(true)}<div><b>${estudio.nome}</b><span id="papo-estado">Respostas rápidas</span></div></div>
+      <div class="falas" id="falas" role="log" aria-label="Conversa" tabindex="0">${papo.falas.map((f) => balao(f)).join('')}${papo.digitando ? DIGITANDO() : ''}</div>
+      <div class="perguntas"><div id="opcoes">${opcoes()}</div>
+        <a class="botao" ${externo} data-zap="duvidas" href="${zap('Oi, Marcos! Tenho uma dúvida sobre tatuagem.')}">Perguntar no WhatsApp</a></div></div></div></section>`;
+}
+// A conversa vive fora da tela: trocar de página no meio não perde nenhuma fala.
+function atualizarPapo() {
+  const falas = document.getElementById('falas');
+  if (!falas) return;
+  falas.innerHTML = papo.falas.map((f, i) => balao(f, i === papo.falas.length - 1)).join('') + (papo.digitando ? DIGITANDO() : '');
+  falas.scrollTop = falas.scrollHeight;
+  document.getElementById('opcoes').innerHTML = opcoes();
+  document.getElementById('papo-estado').textContent = papo.digitando ? 'digitando…' : 'Respostas rápidas';
+}
+function falar(eu, texto, id) {
+  papo.falas.push({ eu, texto, id, hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) });
+}
+function responder(texto) {
+  papo.digitando = true;
+  atualizarPapo();
+  setTimeout(() => { papo.digitando = false; falar(true, texto); atualizarPapo(); },
+    semMovimento ? 300 : Math.min(2400, 900 + texto.length * 9));
+}
+function comecarPapo() {
+  if (papo.comecou) return;
+  papo.comecou = true;
+  const nome = memoria.ler('nome')?.trim().split(/\s+/)[0];
+  responder(`Oi${nome ? `, ${nome}` : ''}! Toque numa pergunta que eu respondo por aqui.`);
+}
+function perguntar(id) {
+  const d = achar(listaDuvidas, id);
+  if (!d || papo.digitando) return;
+  papo.comecou = true;
+  falar(false, d.pergunta, d.id);
+  responder(d.resposta || 'Falta a sua resposta. Enquanto estiver vazia, esta pergunta não aparece para o cliente.');
+  // O botão tocado some da lista; o foco segue para a conversa.
+  document.getElementById('falas')?.focus({ preventScroll: true });
 }
 
 const telas = {
@@ -192,7 +245,9 @@ function seta(d) { return `<svg viewBox="0 0 24 24" width="20" height="20" fill=
 const SECOES = ['portfolio', 'depoimentos', 'catalogos', 'sobre', 'duvidas'];
 const vistas = new Set();
 const olheiro = new IntersectionObserver((lista) => {
-  for (const x of lista) if (x.isIntersecting && dentro && !vistas.has(x.target.id)) {
+  for (const x of lista) if (x.isIntersecting) {
+    if (x.target.id === 'duvidas') comecarPapo();
+    if (!dentro || vistas.has(x.target.id)) continue;
     vistas.add(x.target.id);
     rastreio.marcar('secao', { valor: x.target.id });
   }
@@ -248,6 +303,8 @@ app.addEventListener('click', (ev) => {
     curtir.textContent = sim ? 'Curtida' : 'Curtir';
     rastreio.marcar(sim ? 'curtiu' : 'descurtiu', { catalogo: t.catalogo, tattoo: t.id });
   }
+  const dv = alvo('[data-duvida]');
+  if (dv) { if (dentro) rastreio.marcar('duvida', { valor: dv.dataset.duvida }); perguntar(dv.dataset.duvida); }
   const q = alvo('[data-quando]');
   if (q) {
     prazo = q.dataset.quando;
@@ -256,9 +313,6 @@ app.addEventListener('click', (ev) => {
     rastreio.marcar('quando', { catalogo: t?.catalogo, tattoo: t?.id, valor: prazo });
   }
 });
-app.addEventListener('toggle', (ev) => {
-  if (ev.target.open && ev.target.dataset.duvida && dentro) rastreio.marcar('duvida', { valor: ev.target.dataset.duvida });
-}, true);
 addEventListener('hashchange', mostrar);
 
 function visitanteNovo() {
