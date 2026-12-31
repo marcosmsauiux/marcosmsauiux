@@ -15,11 +15,11 @@ estudio.rascunho = true;
 let html = await readFile(new URL('index.html', saida), 'utf8');
 html = html
   .replace(/<title>.*<\/title>/, `<title>Vitrine tattoo com rastreio</title>
-<meta name="claude:search" content="Demonstração de um catálogo de tatuagens com cadastro por nome e WhatsApp e um painel de interesses. A pessoa navega como cliente, vê portfólio, catálogos com valores e tattoos, e depois abre o painel com tempo, passos e mensagem de follow-up. Visual escuro, arredondado, com verde-limão nos destaques.">`)
+<meta name="claude:search" content="Demonstração de um catálogo de tatuagens com cadastro por nome e WhatsApp e um painel de interesses. A pessoa navega como cliente, vê portfólio, catálogos com valores e tattoos, e depois abre o painel com tempo, passos e mensagem de follow-up. Visual claro em branco gelo, arredondado, com verde-limão nos destaques.">`)
   .replace('</head>', `<link rel="stylesheet" href="css/painel.css">
 <style>
 :root{--topo:52px}html{scroll-padding-top:128px}
-#demo{position:sticky;top:0;z-index:5;min-height:52px;background:var(--grafite-2);padding:4px 16px;display:flex;gap:8px;align-items:center;justify-content:center}
+#demo{position:sticky;top:0;z-index:5;min-height:52px;background:var(--apoio-2);padding:4px 16px;display:flex;gap:8px;align-items:center;justify-content:center}
 #demo button{min-height:44px;border:0;border-radius:999px;background:transparent;font-weight:700;padding:2px 16px}
 #demo button[aria-pressed=true]{background:var(--texto);color:var(--fundo)}
 #nota{padding:8px 20px;text-align:center;font-size:14px;color:var(--suave)}

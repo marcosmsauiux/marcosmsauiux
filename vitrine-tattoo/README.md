@@ -11,7 +11,7 @@ Tudo em `public/js/catalogo.js`: preços, depoimentos, dúvidas, sua foto e as t
 
 O cadastro é um pop-up que abre 1,5 s depois da entrada. Dá para fechar, e ele volta quando a pessoa abre um catálogo ou uma tattoo.
 
-Cores: 60% `--fundo`, 30% `--grafite`, 10% `--lima` (ação principal, preço e item escolhido).
+Cores: 60% `--fundo`, 30% `--apoio`, 10% `--lima` (ação principal e item escolhido).
  Para incluir uma tattoo, salve a foto em `public/fotos/<id>.webp` e acrescente uma linha. Não mude o `id` de um item já publicado: é ele que liga o histórico à tattoo.
 
 As fotos atuais são recortes provisórios de prints do Instagram, com 352 px. Troque pelas originais (quadradas, 1200 px).
