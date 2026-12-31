@@ -1,4 +1,4 @@
-import { estudio, catalogos, tattoos, quando, achar, linkWhats } from './catalogo.js';
+import { estudio, catalogos, tattoos, duvidas, quando, achar, linkWhats } from './catalogo.js';
 import { analisar, resumir } from './interesse.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -21,7 +21,7 @@ export function mensagem(lead, a, desconto, prazoDias, agora = new Date()) {
   const cat = a.catalogos[0];
   // Só cita o que a pessoa fez de propósito (curtir, pedir). Tempo de tela não entra na mensagem.
   const gancho = peca ? `Você gostou da "${nomeT(peca.id)}" no meu catálogo.`
-    : cat ? `Você passou pelo meu catálogo de ${nomeC(cat.id).toLowerCase()}.` : 'Você passou pelo meu catálogo.';
+    : cat ? `Você passou pelo meu catálogo ${nomeC(cat.id)}.` : 'Você passou pelo meu catálogo.';
   const oferta = desconto > 0
     ? `Consigo ${desconto}% de desconto para você, fechando até ${dia(+agora + prazoDias * 864e5)}.`
     : 'Posso montar uma ideia com você e passar o valor.';
@@ -29,15 +29,18 @@ export function mensagem(lead, a, desconto, prazoDias, agora = new Date()) {
   return `Oi, ${primeiro}! Aqui é o ${estudio.nome}, tatuador em ${estudio.cidade}.\n\n${gancho} ${oferta}\n\n${fim}\n\nSe não quiser mais receber mensagens, é só me avisar.`;
 }
 
+const SECAO = { portfolio: 'Portfólio', depoimentos: 'Depoimentos', catalogos: 'Catálogos', sobre: 'Sobre mim', duvidas: 'Dúvidas' };
 const PASSO = {
-  inicio: () => 'Viu a lista de catálogos',
+  inicio: () => 'Viu a página inicial',
+  secao: (e) => `Chegou em ${SECAO[e.valor] || e.valor}`,
+  duvida: (e) => `Abriu a dúvida: ${achar(duvidas, e.valor)?.pergunta || e.valor}`,
   catalogo: (e) => `Entrou no catálogo ${nomeC(e.catalogo)}`,
   tattoo: (e) => `Abriu ${nomeT(e.tattoo)}`,
   privacidade: () => 'Leu a página de privacidade',
   curtiu: (e) => `Curtiu ${nomeT(e.tattoo)}`,
   descurtiu: (e) => `Tirou a curtida de ${nomeT(e.tattoo)}`,
   quando: (e) => `Quer tatuar: ${achar(quando, e.valor)?.nome || e.valor}`,
-  whatsapp: (e) => `Tocou no WhatsApp${e.tattoo ? ` em ${nomeT(e.tattoo)}` : ''}`,
+  whatsapp: (e) => `Tocou no WhatsApp${e.tattoo ? ` em ${nomeT(e.tattoo)}` : e.catalogo ? ` no catálogo ${nomeC(e.catalogo)}` : ''}`,
   instagram: () => 'Foi para o Instagram',
 };
 

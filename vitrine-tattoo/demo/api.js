@@ -1,7 +1,7 @@
 // Só para a demonstração: mesmo contrato da API, guardado neste navegador.
 import { tattoos, achar } from './catalogo.js';
 
-const K = 'vitrine-demo';
+const K = 'vitrine-demo-2';
 let mem;
 const ler = () => { if (mem) return mem; try { mem = JSON.parse(localStorage.getItem(K)); } catch { /* sem armazenamento */ } return mem ||= semente(); };
 const gravar = () => { try { localStorage.setItem(K, JSON.stringify(mem)); } catch { /* idem */ } };
@@ -12,10 +12,10 @@ function semente() {
   const agora = Date.now();
   // [nome, número, ofertas, horas atrás, origem, anúncio, passos [tipo, alvo, segundos]]
   const base = [
-    ['Exemplo Ana', '5537900000001', true, 3, 'instagram', 'video-floral', [['inicio', null, 9], ['catalogo', 'floral', 38], ['tattoo', 'beija-flor', 71], ['curtiu', 'beija-flor', 0], ['quando', 'este-mes', 0], ['tattoo', 'buque', 26], ['whatsapp', 'beija-flor', 0]]],
-    ['Exemplo Bruno', '5537900000002', true, 20, 'instagram', 'video-floral', [['inicio', null, 14], ['catalogo', 'geometria', 52], ['tattoo', 'lobo-geometrico', 64], ['curtiu', 'lobo-geometrico', 0], ['tattoo', 'olho-geometrico', 33], ['curtiu', 'olho-geometrico', 0], ['quando', 'ate-3-meses', 0]]],
-    ['Exemplo Carla', '5537900000003', false, 30, 'facebook', 'foto-lua', [['inicio', null, 6], ['catalogo', 'traco-fino', 21], ['tattoo', 'fases-da-lua', 45], ['curtiu', 'fases-da-lua', 0]]],
-    ['Exemplo Diego', '5537900000004', true, 52, 'google', null, [['inicio', null, 11], ['catalogo', 'blackwork', 17], ['quando', 'so-olhando', 0]]],
+    ['Exemplo Ana', '5537900000001', true, 3, 'instagram', 'video-1', [['inicio', null, 9], ['secao', 'depoimentos', 0], ['catalogo', 'antebraco', 38], ['tattoo', 'beija-flor', 71], ['curtiu', 'beija-flor', 0], ['quando', 'este-mes', 0], ['tattoo', 'buque', 26], ['whatsapp', 'beija-flor', 0]]],
+    ['Exemplo Bruno', '5537900000002', true, 20, 'instagram', 'video-1', [['inicio', null, 14], ['catalogo', 'antebraco', 52], ['tattoo', 'lobo-geometrico', 64], ['curtiu', 'lobo-geometrico', 0], ['tattoo', 'olho-geometrico', 33], ['curtiu', 'olho-geometrico', 0], ['quando', 'ate-3-meses', 0]]],
+    ['Exemplo Carla', '5537900000003', false, 30, 'facebook', 'foto-2', [['inicio', null, 6], ['catalogo', 'costas-mao-pescoco', 21], ['tattoo', 'fases-da-lua', 45], ['curtiu', 'fases-da-lua', 0]]],
+    ['Exemplo Diego', '5537900000004', true, 52, 'google', null, [['inicio', null, 11], ['catalogo', 'fechamento', 17], ['quando', 'so-olhando', 0]]],
   ];
   return {
     aberturas: 9,
@@ -24,7 +24,7 @@ function semente() {
       const inicio = t;
       const eventos = passos.map(([tipo, alvo, s]) => {
         const e = { id: id(), tipo, catalogo: tipo === 'catalogo' ? alvo : achar(tattoos, alvo)?.catalogo || null,
-          tattoo: achar(tattoos, alvo) ? alvo : null, valor: tipo === 'quando' ? alvo : null, ms: s * 1000, em: new Date(t).toISOString() };
+          tattoo: achar(tattoos, alvo) ? alvo : null, valor: tipo === 'quando' || tipo === 'secao' ? alvo : null, ms: s * 1000, em: new Date(t).toISOString() };
         t += s * 1000 + 1000;
         return e;
       });

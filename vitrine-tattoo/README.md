@@ -7,7 +7,12 @@ Catálogo de tatuagens com cadastro (nome e WhatsApp), rastreio de interesse e p
 
 ## Editar o catálogo
 
-Tudo em `public/js/catalogo.js`. Para incluir uma tattoo, salve a foto em `public/fotos/<id>.webp` e acrescente uma linha. Não mude o `id` de um item já publicado: é ele que liga o histórico à tattoo.
+Tudo em `public/js/catalogo.js`: preços, depoimentos, dúvidas, sua foto e as tattoos. Sem preço, o catálogo mostra "Valor sob consulta"; depoimentos e dúvidas sem conteúdo não aparecem.
+
+O cadastro é um pop-up que abre 1,5 s depois da entrada. Dá para fechar, e ele volta quando a pessoa abre um catálogo ou uma tattoo.
+
+Cores: 60% `--fundo`, 30% `--grafite`, 10% `--lima` (ação principal, preço e item escolhido).
+ Para incluir uma tattoo, salve a foto em `public/fotos/<id>.webp` e acrescente uma linha. Não mude o `id` de um item já publicado: é ele que liga o histórico à tattoo.
 
 As fotos atuais são recortes provisórios de prints do Instagram, com 352 px. Troque pelas originais (quadradas, 1200 px).
 
@@ -25,7 +30,7 @@ As fotos atuais são recortes provisórios de prints do Instagram, com 352 px. T
 | Tempo por catálogo e tattoo | Só com a página visível; para após 45 s sem toque |
 | Entrada e saída | Saída é o último sinal do navegador |
 | Visitas | Voltar em menos de 30 min continua a mesma visita |
-| Ações | Curtir, prazo para tatuar, WhatsApp, Instagram |
+| Ações | Seções vistas, dúvidas abertas, curtir, prazo para tatuar, WhatsApp, Instagram |
 | Origem | UTM, clique do Meta ou site anterior |
 
 Antes do cadastro só existe um contador anônimo por dia.

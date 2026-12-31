@@ -17,9 +17,9 @@ test('pedido e curtida pesam mais que tempo na preferência', () => {
   const a = analisar(lead(
     { tipo: 'tattoo', tattoo: 'gnomo', ms: 40_000 },
     { tipo: 'tattoo', tattoo: 'buque', ms: 5000 }, { tipo: 'curtiu', tattoo: 'buque' },
-    { tipo: 'quando', valor: 'este-mes' }, { tipo: 'whatsapp', tattoo: 'buque', catalogo: 'floral' }));
+    { tipo: 'quando', valor: 'este-mes' }, { tipo: 'whatsapp', tattoo: 'buque', catalogo: 'antebraco' }));
   assert.equal(a.pecas[0].id, 'buque');
-  assert.equal(a.catalogos[0].id, 'floral');
+  assert.equal(a.catalogos[0].id, 'antebraco');
   assert.equal(a.temperatura, 'Quente');
 });
 
