@@ -43,8 +43,6 @@ export const catalogos = [
 // catalogos: ['aura'] coloca a tattoo dentro do catálogo. Sem isso, ela só serve ao portfólio.
 // numero: o que está escrito na foto. O Aura não tem o 21 e o Lumina não tem o 09.
 export const tattoos = [
-  { id: 'sol-e-frase', nome: 'Sol e frase', local: 'Ombro' },
-  { id: 'costela-de-adao', nome: 'Costela-de-adão' },
   { id: 'pai-e-filho', nome: 'Pai e filho', local: 'Peito' },
   { id: 'aura-caveira-lirios', numero: '01', nome: 'Caveira e lírios', catalogos: ['aura'] },
   { id: 'aura-serpente-lirios', numero: '02', nome: 'Serpente e lírios', catalogos: ['aura'] },
@@ -104,7 +102,12 @@ export const tattoos = [
   { id: 'lumina-sol-rosto', numero: '28', nome: 'Sol com rosto', catalogos: ['lumina'] },
   { id: 'lumina-agua-viva', numero: '29', nome: 'Água-viva', catalogos: ['lumina'] },
   { id: 'lumina-serpente-flores', numero: '30', nome: 'Serpente e flores', catalogos: ['lumina'] },
-  { id: 'beija-flor', nome: 'Beija-flor e ramos', local: 'Antebraço' },
+  { id: 'beija-flor-borboletas', nome: 'Beija-flor e borboletas', local: 'Antebraço' },
+  { id: 'ramo-de-flores', nome: 'Ramo de flores' },
+  { id: 'frase-costas', nome: 'Flor e frase', local: 'Costas' },
+  { id: 'sol-e-frase-ombro', nome: 'Sol e frase', local: 'Ombro' },
+  { id: 'raposa', nome: 'Raposa', local: 'Braço' },
+  { id: 'costela-de-adao-perna', nome: 'Costela-de-adão' },
   { id: 'buque', nome: 'Buquê de flores' },
   { id: 'olho-geometrico', nome: 'Olho geométrico', local: 'Antebraço' },
   { id: 'lobo-geometrico', nome: 'Lobo geométrico', local: 'Antebraço' },
@@ -119,7 +122,8 @@ export const tattoos = [
   { id: 'triangulo-e-olho', nome: 'Triângulo e olho' },
 ];
 
-export const portfolio = ['costela-de-adao', 'olho-geometrico', 'mandala-pescoco', 'gnomo', 'beija-flor', 'coringa-e-rosa', 'buque', 'lobo-geometrico'];
+// Femininas primeiro.
+export const portfolio = ['beija-flor-borboletas', 'ramo-de-flores', 'frase-costas', 'sol-e-frase-ombro', 'buque', 'raposa', 'costela-de-adao-perna', 'mandala-pescoco', 'gnomo', 'olho-geometrico', 'coringa-e-rosa', 'lobo-geometrico'];
 
 // Só depoimento real. Print: { foto: 'print-1.webp', nome: 'Ana' }. Texto: { texto: '...', nome: 'Ana' }.
 export const depoimentos = [];
