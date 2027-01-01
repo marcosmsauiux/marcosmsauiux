@@ -22,11 +22,11 @@ export const catalogos = [
     texto: '30 projetos exclusivos.',
     regras: [
       ['Projetos', 'Só os desenhos do catálogo, sem alterações.'],
-      ['Tamanho', 'Até 25 cm. Acima disso, R$ 30 por centímetro a mais. Tamanho menor não reduz o valor.'],
+      ['Tamanho', 'Até 25 cm. Acima disso, R$ 35 por centímetro a mais. Tamanho menor não reduz o valor.'],
       ['Local da tatuagem', 'Qualquer parte do braço ou da perna.'],
-      ['Pagamento', 'R$ 347 no Pix ou em dinheiro, ou 3x de R$ 115,67 no cartão de crédito.'],
+      ['Pagamento', 'R$ 347 no Pix ou em dinheiro, ou 3x de R$ 115,67 sem juros no cartão. Acima de 3x, com juros.'],
       ['Agendamento', 'Sinal de R$ 50, abatido no dia da tatuagem.'],
-      ['Brinde', 'Pague o valor total no agendamento e ganhe 1 mini tattoo.', 'destaque'],
+      ['Brinde', 'Pague o valor total no agendamento e ganhe 1 mini tattoo de até 7 cm.', 'destaque'],
       ['Exclusividade', 'Catálogo exclusivo Marcos Junio. Proibido o uso por outros tatuadores.'],
     ] },
   { id: 'lumina', nome: 'Catálogo Lumina', capa: 'capa-lumina', de: 350, preco: 199,
@@ -34,7 +34,7 @@ export const catalogos = [
     regras: [
       ['Tamanho', 'Até 15 cm.'],
       ['Local da tatuagem', 'Antebraço, canela e panturrilha.'],
-      ['Pagamento', 'R$ 199 no Pix ou em dinheiro, ou em 3x no cartão de crédito.'],
+      ['Pagamento', 'R$ 199 no Pix ou em dinheiro, ou em até 3x sem juros no cartão. Acima de 3x, com juros.'],
       ['Agendamento', 'Sinal de R$ 50, abatido no dia da tatuagem.'],
     ] },
 ];
@@ -128,12 +128,12 @@ export const depoimentos = [];
 export const duvidas = [
   { id: 'agendar', pergunta: 'Como faço para agendar?', resposta: 'Abra um catálogo e toque no botão de agendar. Você marca o dia e o horário, e o pedido chega no meu WhatsApp para eu confirmar.' },
   { id: 'sinal', pergunta: 'Precisa pagar sinal?', resposta: 'Sim, R$ 50 para reservar seu horário. Esse valor é abatido no dia da tatuagem.' },
-  { id: 'pagamento', pergunta: 'Quais as formas de pagamento?', resposta: 'Pix, dinheiro ou cartão de crédito em até 3x.' },
+  { id: 'pagamento', pergunta: 'Quais as formas de pagamento?', resposta: 'Pix, dinheiro ou cartão de crédito. Até 3x é sem juros; acima disso, tem juros.' },
   { id: 'local', pergunta: 'Onde fica o estúdio?', resposta: null },
 ];
 
-// Atendimento de segunda a sábado, das 9h às 19h: o último começa às 17h.
-const HORARIOS = ['09:00', '11:00', '13:00', '15:00', '17:00'];
+// Atendimento de segunda a sábado, das 9h às 19h. Cada tattoo leva de 2 a 3 horas, então são 3 por dia.
+const HORARIOS = ['09:00', '13:00', '16:00'];
 // Horários que você oferece. 0 é domingo, 6 é sábado. Lista vazia: dia fechado.
 export const agenda = {
   semana: { 0: [], 1: HORARIOS, 2: HORARIOS, 3: HORARIOS, 4: HORARIOS, 5: HORARIOS, 6: HORARIOS },
