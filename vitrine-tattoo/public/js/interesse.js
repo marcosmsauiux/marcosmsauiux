@@ -1,5 +1,4 @@
 // Transforma os passos de um lead em temperatura e preferência. Função pura, sem tela.
-import { tattoos, achar } from './catalogo.js';
 
 export function analisar(lead) {
   const pecas = new Map(), cats = new Map();
@@ -13,7 +12,7 @@ export function analisar(lead) {
   const sessoes = lead.sessoes || [];
   for (const s of sessoes) for (const e of s.eventos) {
     ms += e.ms;
-    const cat = e.catalogo || achar(tattoos, e.tattoo)?.catalogo;
+    const cat = e.catalogo;
     if (e.tipo === 'tattoo') { soma(pecas, e.tattoo, 'ms', e.ms); soma(pecas, e.tattoo, 'vezes', 1); }
     if (e.tipo === 'catalogo') soma(cats, cat, 'vezes', 1);
     if (e.tipo === 'catalogo' || e.tipo === 'tattoo') soma(cats, cat, 'ms', e.ms);
@@ -64,7 +63,7 @@ export function resumir({ leads, aberturas, dias }, agora = Date.now()) {
     funil: [
       { nome: 'Abriram a página', total: aberturas, quem: [] },
       etapa('Deixaram nome e WhatsApp', novos),
-      etapa('Entraram num catálogo', novos.filter((l) => fez(l, 'catalogo'))),
+      etapa('Abriram um combo', novos.filter((l) => fez(l, 'catalogo'))),
       etapa('Abriram a agenda', novos.filter((l) => fez(l, 'agenda'))),
       etapa('Foram para o WhatsApp', novos.filter((l) => fez(l, 'whatsapp'))),
     ],

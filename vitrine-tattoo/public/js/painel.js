@@ -23,8 +23,8 @@ export function mensagem(lead, a, desconto, prazoDias, agora = new Date()) {
   const peca = a.pecas.find((p) => p.whats || p.agenda);
   const cat = a.catalogos[0];
   // Só cita o que a pessoa fez de propósito (abrir a agenda, pedir). Tempo de tela não entra na mensagem.
-  const gancho = peca ? `Você se interessou pela tattoo "${nomeT(peca.id)}" do meu catálogo.`
-    : cat ? `Você passou pelo meu catálogo ${nomeC(cat.id)}.` : 'Você passou pelo meu catálogo.';
+  const gancho = peca ? `Você se interessou pela tattoo "${nomeT(peca.id)}" na minha página.`
+    : cat ? `Você viu o meu ${nomeC(cat.id)}.` : 'Você passou pela minha página.';
   const oferta = desconto > 0
     ? `Consigo ${desconto}% de desconto para você, fechando até ${dia(+agora + prazoDias * 864e5)}.`
     : 'Posso montar uma ideia com você e passar o valor.';
@@ -32,17 +32,17 @@ export function mensagem(lead, a, desconto, prazoDias, agora = new Date()) {
   return `Oi, ${primeiro}! Aqui é o ${estudio.nome}, tatuador em ${estudio.cidade}.\n\n${gancho} ${oferta}\n\n${fim}\n\nSe não quiser mais receber mensagens, é só me avisar.`;
 }
 
-const SECAO = { portfolio: 'Portfólio', depoimentos: 'Depoimentos', catalogos: 'Catálogos', duvidas: 'Dúvidas' };
+const SECAO = { portfolio: 'Portfólio', depoimentos: 'Depoimentos', catalogos: 'Combos', duvidas: 'Dúvidas' };
 const PASSO = {
   inicio: () => 'Viu a página inicial',
   secao: (e) => `Chegou em ${SECAO[e.valor] || e.valor}`,
   duvida: (e) => `Perguntou: ${achar(duvidas, e.valor)?.pergunta || e.valor}`,
-  catalogo: (e) => `Entrou no catálogo ${nomeC(e.catalogo)}`,
+  catalogo: (e) => `Abriu o ${nomeC(e.catalogo)}`,
   tattoo: (e) => `Olhou ${nomeT(e.tattoo)}`,
   privacidade: () => 'Leu a página de privacidade',
   agenda: (e) => `Abriu a agenda${e.tattoo ? ` para ${nomeT(e.tattoo)}` : ''}`,
   horario: (e) => `Pediu ${lerHorario(e.valor)}`,
-  whatsapp: (e) => `Tocou no WhatsApp${e.tattoo ? ` em ${nomeT(e.tattoo)}` : e.catalogo ? ` no catálogo ${nomeC(e.catalogo)}` : ''}`,
+  whatsapp: (e) => `Tocou no WhatsApp${e.tattoo ? ` em ${nomeT(e.tattoo)}` : e.catalogo ? ` no ${nomeC(e.catalogo)}` : ''}`,
   instagram: () => 'Foi para o Instagram',
 };
 
@@ -130,7 +130,7 @@ export function montarPainel(el, api) {
         <div><b>${tempo(media)}</b><span>tempo médio por pessoa</span></div></section>
       <section class="faixa quadros">
         <div><h2>Até onde chegam</h2>${barras('etapa', r.funil, 'total')}</div>
-        <div><h2>Catálogos por atenção</h2>${barras('catalogo', r.catalogos.map((x) => ({ ...x, nome: nomeC(x.id) })), 'ms')}</div>
+        <div><h2>Combos por atenção</h2>${barras('catalogo', r.catalogos.map((x) => ({ ...x, nome: nomeC(x.id) })), 'ms')}</div>
         <div><h2>Tattoos por atenção</h2>${barras('tattoo', (todas ? r.pecas : r.pecas.slice(0, 6)).map((x) => ({ ...x, nome: nomeT(x.id) })), 'ms')}
           ${r.pecas.length > 6 ? `<button class="mais" data-todas>${todas ? 'Mostrar só as 6 primeiras' : `Ver todas (${r.pecas.length})`}</button>` : ''}</div>
       </section>

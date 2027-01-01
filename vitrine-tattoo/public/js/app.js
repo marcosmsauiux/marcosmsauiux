@@ -29,11 +29,10 @@ const foto = (id, alt, extra = 'loading="lazy"') => `<img src="fotos/${id}.webp"
 const zap = (msg) => linkWhats(estudio.whatsapp, msg);
 const externo = 'target="_blank" rel="noopener"';
 const OI = 'Oi, Marcos! Vi sua página e quero fazer uma tatuagem.';
-const valor = (c) => (c.preco == null
-  ? '<p class="preco"><b>Valor sob consulta</b></p>'
-  : `<p class="preco"><span>A partir de${c.exemplo ? ' (exemplo)' : ''}</span><b>${c.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })}</b></p>`);
+const reais = (c) => `R$ ${c.preco.toLocaleString('pt-BR')}`;
+const valor = (c) => `<p class="preco"><b>${reais(c)}</b></p>`;
 const ZAP = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z';
-const contar = (c) => tattoos.filter((t) => t.catalogo === c.id).length;
+const doCombo = (c) => tattoos.filter((t) => t.catalogos?.includes(c.id));
 
 /* ---------- Pop-up de cadastro ---------- */
 const popup = document.createElement('dialog');
@@ -42,13 +41,13 @@ popup.className = 'folha';
 popup.setAttribute('aria-labelledby', 'cadastro-titulo');
 popup.innerHTML = `<button type="button" class="fechar" aria-label="Fechar">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <h2 id="cadastro-titulo" tabindex="-1" autofocus>Veja os catálogos e valores</h2>
+  <h2 id="cadastro-titulo" tabindex="-1" autofocus>Veja os combos e valores</h2>
   <form id="entrar">
     <label class="campo">Nome<input id="nome" name="nome" autocomplete="given-name" required minlength="2" maxlength="60"></label>
     <label class="campo">WhatsApp<input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(37) 90000-0000" required></label>
     <label class="marca"><input id="ofertas" name="ofertas" type="checkbox"><span>Quero receber descontos</span></label>
     <p class="erro" role="alert"></p>
-    <button class="botao">Ver catálogos</button>
+    <button class="botao">Ver combos</button>
     <p class="aviso">Registro o que você vê aqui para te atender melhor. <a href="#privacidade">Saiba mais</a></p>
   </form>`;
 document.body.append(popup);
@@ -83,7 +82,7 @@ form.addEventListener('submit', async (ev) => {
   } catch (e) {
     aviso.textContent = e.message;
   } finally {
-    botao.disabled = false; botao.textContent = 'Ver catálogos';
+    botao.disabled = false; botao.textContent = 'Ver combos';
   }
 });
 
@@ -105,12 +104,12 @@ const calendario = criarAgenda({
   },
 });
 function agendar(alvo) {
-  const [, tipo, id] = /^(catalogo|tattoo)-(.+)$/.exec(alvo) || [];
-  const t = tipo === 'tattoo' && achar(tattoos, id);
-  const c = achar(catalogos, t ? t.catalogo : id);
-  calendario.abrir(t ? { titulo: `Catálogo ${c.nome}`, assunto: `a tattoo "${t.nome}", do catálogo ${c.nome}`, foto: t.id, catalogo: c.id, tattoo: t.id }
-    : c ? { titulo: `Catálogo ${c.nome}`, assunto: `uma tattoo do catálogo ${c.nome}`, foto: c.capa, catalogo: c.id }
-      : { titulo: 'Horário para tatuar', assunto: 'uma tatuagem' });
+  // alvo: '' (horário avulso), 'combo-3' ou 'combo-3/sol-e-frase'.
+  const [combo, tattoo] = alvo.split('/');
+  const c = achar(catalogos, combo), t = achar(tattoos, tattoo);
+  calendario.abrir(c
+    ? { titulo: `${c.nome}, ${reais(c)}`, assunto: `o ${c.nome} (${reais(c)})${t ? ` e gostei da "${t.nome}"` : ''}`, foto: t?.id || c.capa, catalogo: c.id, tattoo: t?.id }
+    : { titulo: 'Horário para tatuar', assunto: 'uma tatuagem' });
 }
 
 // O balão do WhatsApp aparece uma vez por visita, nunca por cima de um pop-up.
@@ -130,8 +129,8 @@ setTimeout(mostrarDica, 5000);
 /* ---------- Telas ---------- */
 const moldura = (miolo, msg, catalogo = '') => `
   <header class="topo"><div class="faixa"><a class="marca-nome" href="#inicio">${estudio.nome}</a>
-    <nav aria-label="Seções"><a href="#portfolio">Portfólio</a><a href="#catalogos">Catálogos</a><a href="#duvidas">Dúvidas</a></nav>
-    <button class="botao vazado menor" data-agendar="${catalogo ? `catalogo-${catalogo}` : ''}">Agendar</button></div></header>
+    <nav aria-label="Seções"><a href="#portfolio">Portfólio</a><a href="#catalogos">Combos</a><a href="#duvidas">Dúvidas</a></nav>
+    <button class="botao vazado menor" data-agendar="${catalogo}">Agendar</button></div></header>
   <main>${miolo}</main>
   <footer><div class="faixa"><span>${estudio.nome}, ${estudio.cidade}, MG</span><a ${externo} data-insta href="https://www.instagram.com/${estudio.instagram}">Instagram</a>
     <a href="#privacidade">Privacidade</a></div></footer>
@@ -215,37 +214,37 @@ const telas = {
       <section class="capa faixa" id="inicio">
         <div class="capa-foto">${estudio.foto ? `<img src="fotos/${esc(estudio.foto)}" alt="${estudio.nome}">` : foto(estudio.capa, achar(tattoos, estudio.capa).nome, 'fetchpriority="high"')}</div>
         <div><h1 tabindex="-1">${estudio.nome}</h1><p>Tatuador em ${estudio.cidade}. Blackwork, floral e geometria.</p>
-          <div class="acoes"><a class="botao" href="#catalogos">Ver catálogos</a><button class="botao vazado" data-agendar="">Agendar horário</button></div></div>
+          <div class="acoes"><a class="botao" href="#catalogos">Ver combos</a><button class="botao vazado" data-agendar="">Agendar horário</button></div></div>
       </section>
       <section id="portfolio" data-secao><div class="faixa titulo"><h2>Portfólio</h2>${setas('portfolio-fotos')}</div>
-        <div class="trilho fotos" id="portfolio-fotos" tabindex="0" aria-label="Fotos do portfólio">${portfolio.map((id) => `<a href="#tattoo-${id}">${foto(id, achar(tattoos, id).nome)}</a>`).join('')}</div></section>
+        <div class="trilho fotos" id="portfolio-fotos" tabindex="0" aria-label="Fotos do portfólio">${portfolio.map((id) => foto(id, achar(tattoos, id).nome)).join('')}</div></section>
       ${secaoDepoimentos()}
-      <section id="catalogos" data-secao><div class="faixa"><h2>Catálogos disponíveis</h2><p class="intro">Escolha pelo valor e pela região. Dentro de cada um estão as tattoos.</p>
+      <section id="catalogos" data-secao><div class="faixa"><h2>Combos disponíveis</h2><p class="intro">Escolha o combo, veja as tattoos e marque seu horário.</p>
         <div class="lista-cat">${catalogos.map((c) => `<article>
           <a class="cat-foto" href="#catalogo-${c.id}" tabindex="-1" aria-hidden="true">${foto(c.capa, '')}</a>
           <div><h3>${esc(c.nome)}</h3><p>${esc(c.texto)}</p>${valor(c)}
-          <a class="botao" href="#catalogo-${c.id}">Ver ${contar(c)} tattoos</a>
-          <button class="botao simples" data-agendar="catalogo-${c.id}">Agendar este catálogo</button></div></article>`).join('')}</div>
+          <a class="botao" href="#catalogo-${c.id}">Ver tattoos</a>
+          <button class="botao simples" data-agendar="${c.id}">Agendar este combo</button></div></article>`).join('')}</div>
         </div></section>
       ${secaoDuvidas()}
       <section><div class="faixa"><div class="fecho"><h2>Vamos criar sua próxima tattoo?</h2>
         <a class="botao" ${externo} data-zap="fecho" href="${zap(OI)}">Chamar no WhatsApp</a></div></div></section>`, OI);
   },
   catalogo(c) {
-    const lista = tattoos.filter((t) => t.catalogo === c.id);
-    return moldura(`<div class="faixa abre"><a class="voltar" href="#catalogos">${seta('M15 5l-7 7 7 7')}Catálogos</a>
+    const lista = doCombo(c);
+    return moldura(`<div class="faixa abre"><a class="voltar" href="#catalogos">${seta('M15 5l-7 7 7 7')}Combos</a>
         <h1 tabindex="-1">${esc(c.nome)}</h1>${valor(c)}</div>
       <div class="faixa titulo passar"><p aria-live="polite"><span id="posicao">1</span> de ${lista.length}</p>${setas('carrossel')}</div>
-      <div class="carrossel" id="carrossel" tabindex="0" aria-label="Tattoos do catálogo ${esc(c.nome)}">${lista.map((t) => `<article data-slide="${t.id}">
+      <div class="carrossel" id="carrossel" tabindex="0" aria-label="Tattoos do ${esc(c.nome)}">${lista.map((t) => `<article data-slide="${t.id}">
         ${foto(t.id, t.nome, '')}
-        <button class="botao" data-agendar="tattoo-${t.id}">Agendar esta tattoo</button></article>`).join('')}</div>
-      <section><div class="faixa"><div class="fecho"><h2>Não achou a sua?</h2><a class="botao" ${externo} data-zap="fecho" data-c="${c.id}" href="${zap(`Oi, Marcos! Vi o catálogo ${c.nome} e tenho uma ideia de tatuagem.`)}">Contar minha ideia</a></div></div></section>`,
-    `Oi, Marcos! Vi o catálogo ${c.nome} e quero fazer uma tatuagem.`, c.id);
+        <button class="botao" data-agendar="${c.id}/${t.id}">Agendar este combo</button></article>`).join('')}</div>
+      <section><div class="faixa"><div class="fecho"><h2>Não achou a sua?</h2><a class="botao" ${externo} data-zap="fecho" data-c="${c.id}" href="${zap(`Oi, Marcos! Vi o ${c.nome} e tenho uma ideia de tatuagem.`)}">Contar minha ideia</a></div></div></section>`,
+    `Oi, Marcos! Vi o ${c.nome} (${reais(c)}) e quero saber mais.`, c.id);
   },
   privacidade() {
     const msg = 'Oi, Marcos! Quero apagar meus dados da sua página.';
     return moldura(`<article class="faixa leitura"><a class="voltar" href="#inicio">${seta('M15 5l-7 7 7 7')}Voltar</a><h1 tabindex="-1">Como uso seus dados</h1>
-      <h2>O que guardo</h2><p>Seu nome, seu WhatsApp, as seções, os catálogos e as tattoos que você abriu, o tempo em cada tela, o dia e o horário que você escolheu, os toques nos botões, de qual anúncio ou site você veio e se usou celular ou computador.</p>
+      <h2>O que guardo</h2><p>Seu nome, seu WhatsApp, as seções, os combos e as tattoos que você abriu, o tempo em cada tela, o dia e o horário que você escolheu, os toques nos botões, de qual anúncio ou site você veio e se usou celular ou computador.</p>
       <h2>Quando começa</h2><p>Só depois que você preenche o cadastro. Antes disso, a página apenas soma uma visita anônima no total do dia.</p>
       <h2>Para que uso</h2><p>Para entender do que você gosta e te atender. Mensagens com desconto só vão para quem marcou essa opção.</p>
       <h2>Quem vê</h2><p>Só eu, ${estudio.nome}. Não vendo nem repasso seus dados para outras empresas. Eles ficam no serviço de hospedagem que mantém esta página no ar.</p>
@@ -270,17 +269,13 @@ const olheiro = new IntersectionObserver((lista) => {
 let telaAtual = null;
 function mostrar() {
   const rota = location.hash.slice(1) || 'inicio';
-  const [, tipo, id] = /^(catalogo|tattoo)-(.+)$/.exec(rota) || [];
-  const item = tipo && achar(tipo === 'catalogo' ? catalogos : tattoos, id);
-  if (item && !dentro) {
-    // Ver catálogo pede cadastro. Quem fecha o pop-up continua na página inicial.
+  const c = rota.startsWith('catalogo-') ? achar(catalogos, rota.slice(9)) : null;
+  if (c && !dentro) {
+    // Ver combo pede cadastro. Quem fecha o pop-up continua na página inicial.
     if (telaAtual !== 'inicio') desenhar('inicio');
     history.replaceState(null, '', '#catalogos');
     return pedirCadastro(rota);
   }
-  // O link de uma tattoo abre o catálogo dela, já parado nesse card.
-  const t = tipo === 'tattoo' ? item : null;
-  const c = t ? achar(catalogos, t.catalogo) : item;
   const nome = c ? 'catalogo' : rota === 'privacidade' ? 'privacidade' : 'inicio';
   const primeira = telaAtual === null;
   const chave = c ? `catalogo-${c.id}` : nome;
@@ -292,11 +287,7 @@ function mostrar() {
   }
   if (nome === 'inicio' && SECOES.includes(rota)) document.getElementById(rota)?.scrollIntoView();
   else scrollTo(0, 0);
-  if (c) {
-    const slide = t && app.querySelector(`[data-slide="${t.id}"]`);
-    if (slide) irPara(slide, 'instant');
-    acompanharSlides();
-  }
+  if (c) acompanharSlides(c.id);
 }
 function desenhar(nome, item) {
   olheiro.disconnect();
@@ -307,9 +298,9 @@ function desenhar(nome, item) {
 }
 
 /* ---------- Carrossel ---------- */
-let parado, slideAtual = null, vendo = null;
+let parado, slideAtual = null, vendo = null, comboAberto = null;
 const inicioDe = (slide) => slide.offsetLeft - slide.parentElement.firstElementChild.offsetLeft;
-const irPara = (slide, behavior) => slide.parentElement.scrollTo({ left: inicioDe(slide), behavior });
+const irPara = (slide) => slide.parentElement.scrollTo({ left: inicioDe(slide) });
 function aoPassar() {
   const trilho = document.getElementById('carrossel');
   if (!trilho) return;
@@ -324,11 +315,12 @@ function aoPassar() {
   // Só conta como "viu" quem para no card, não quem passa por ele.
   clearTimeout(parado);
   parado = setTimeout(() => {
-    const t = achar(tattoos, s.dataset.slide);
-    if (vendo !== t.id) { vendo = t.id; rastreio.abrir('tattoo', { catalogo: t.catalogo, tattoo: t.id }); }
+    const id = s.dataset.slide;
+    if (vendo !== id) { vendo = id; rastreio.abrir('tattoo', { catalogo: comboAberto, tattoo: id }); }
   }, 700);
 }
-function acompanharSlides() {
+function acompanharSlides(combo) {
+  comboAberto = combo;
   slideAtual = vendo = null;
   const trilho = document.getElementById('carrossel');
   trilho.onscroll = aoPassar;

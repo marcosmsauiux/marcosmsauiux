@@ -18,9 +18,9 @@ test('pedido e agenda pesam mais que tempo na preferência', () => {
   const a = analisar(lead(
     { tipo: 'tattoo', tattoo: 'gnomo', ms: 40_000 },
     { tipo: 'tattoo', tattoo: 'buque', ms: 5000 }, { tipo: 'agenda', tattoo: 'buque' },
-    { tipo: 'horario', valor: '2027-01-05_1400' }, { tipo: 'whatsapp', tattoo: 'buque', catalogo: 'antebraco' }));
+    { tipo: 'horario', valor: '2027-01-05_1400' }, { tipo: 'whatsapp', tattoo: 'buque', catalogo: 'combo-3' }));
   assert.equal(a.pecas[0].id, 'buque');
-  assert.equal(a.catalogos[0].id, 'antebraco');
+  assert.equal(a.catalogos[0].id, 'combo-3');
   assert.equal(a.temperatura, 'Quente');
   assert.match(mensagem({ nome: 'Ana' }, a, 0, 7), /Você pediu 05\/01 às 14:00/);
 });
@@ -53,14 +53,18 @@ test('mensagem cita só o que a pessoa pediu, nunca o tempo', () => {
   const m = mensagem(l, analisar(l), 10, 7, new Date('2027-01-01T15:00:00Z'));
   assert.match(m, /^Oi, Ana!/);
   assert.match(m, /10% de desconto para você, fechando até 08\/01/);
-  assert.doesNotMatch(m, /Gnomo|min|segundos/);
+  assert.doesNotMatch(m, /Gnomo|\d ?min\b|segundos/);
 });
 
 test('todo item do catálogo tem foto e catálogo válidos', () => {
   for (const t of tattoos) {
-    assert.ok(achar(catalogos, t.catalogo), t.id);
+    for (const c of t.catalogos || []) assert.ok(achar(catalogos, c), t.id);
     assert.ok(existsSync(new URL(`../public/fotos/${t.id}.webp`, import.meta.url)), t.id);
     assert.match(t.id, /^[a-z0-9_-]{1,60}$/);
+  }
+  for (const c of catalogos) {
+    assert.ok(c.preco > 0, c.id);
+    assert.ok(tattoos.some((t) => t.catalogos?.includes(c.id)), c.id);
   }
   assert.equal(new Set(tattoos.map((t) => t.id)).size, tattoos.length);
 });

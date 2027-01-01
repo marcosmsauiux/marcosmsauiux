@@ -14,36 +14,34 @@ export const estudio = {
   rascunho: false,
 };
 
-// preco: número em reais. null mostra "Valor sob consulta".
+// preco: valor fechado em reais.
 export const catalogos = [
-  { id: 'pequenas', nome: 'Pequenas', capa: 'sol-e-frase', preco: null,
-    texto: 'Desenho leve, símbolo, frase ou uma folha marcante.' },
-  { id: 'antebraco', nome: 'Antebraço', capa: 'beija-flor', preco: null,
-    texto: 'Peças que acompanham o comprimento do antebraço.' },
-  { id: 'costas-mao-pescoco', nome: 'Costas, mão e pescoço', capa: 'fases-da-lua', preco: null,
-    texto: 'Desenhos pensados para regiões de destaque.' },
-  { id: 'fechamento', nome: 'Fechamento', capa: 'manga-fechada', preco: null,
-    texto: 'Blackwork e geometria para cobrir a região inteira.' },
+  { id: 'combo-3', nome: 'Combo 3 tattoos', capa: 'sol-e-frase', preco: 180,
+    texto: 'Três tattoos por um valor só.' },
+  { id: 'combo-5', nome: 'Combo 5 tattoos', capa: 'costela-de-adao', preco: 300,
+    texto: 'Cinco tattoos por um valor só.' },
 ];
+const COMBOS = ['combo-3', 'combo-5'];
 
 // Para incluir uma tattoo: foto em public/fotos/<id>.webp e uma linha aqui.
+// catalogos: em quais combos ela entra. Sem isso, só aparece no portfólio.
 export const tattoos = [
-  { id: 'sol-e-frase', catalogo: 'pequenas', nome: 'Sol e frase', local: 'Ombro' },
-  { id: 'costela-de-adao', catalogo: 'pequenas', nome: 'Costela-de-adão' },
-  { id: 'pai-e-filho', catalogo: 'pequenas', nome: 'Pai e filho', local: 'Peito' },
-  { id: 'beija-flor', catalogo: 'antebraco', nome: 'Beija-flor e ramos', local: 'Antebraço' },
-  { id: 'buque', catalogo: 'antebraco', nome: 'Buquê de flores' },
-  { id: 'olho-geometrico', catalogo: 'antebraco', nome: 'Olho geométrico', local: 'Antebraço' },
-  { id: 'lobo-geometrico', catalogo: 'antebraco', nome: 'Lobo geométrico', local: 'Antebraço' },
-  { id: 'superacao', catalogo: 'antebraco', nome: 'Superação', local: 'Antebraço' },
-  { id: 'fases-da-lua', catalogo: 'costas-mao-pescoco', nome: 'Fases da lua', local: 'Costas' },
-  { id: 'olho-sol', catalogo: 'costas-mao-pescoco', nome: 'Olho e sol', local: 'Mão' },
-  { id: 'mandala-pescoco', catalogo: 'costas-mao-pescoco', nome: 'Mandala', local: 'Pescoço' },
-  { id: 'manga-fechada', catalogo: 'fechamento', nome: 'Braço fechado', local: 'Braço' },
-  { id: 'gnomo', catalogo: 'fechamento', nome: 'Gnomo e cogumelos' },
-  { id: 'coringa-e-rosa', catalogo: 'fechamento', nome: 'Coringa e rosa', local: 'Braço' },
-  { id: 'coruja', catalogo: 'fechamento', nome: 'Coruja geométrica' },
-  { id: 'triangulo-e-olho', catalogo: 'fechamento', nome: 'Triângulo e olho' },
+  { id: 'sol-e-frase', nome: 'Sol e frase', local: 'Ombro', catalogos: COMBOS },
+  { id: 'costela-de-adao', nome: 'Costela-de-adão', catalogos: COMBOS },
+  { id: 'pai-e-filho', nome: 'Pai e filho', local: 'Peito', catalogos: COMBOS },
+  { id: 'beija-flor', nome: 'Beija-flor e ramos', local: 'Antebraço' },
+  { id: 'buque', nome: 'Buquê de flores' },
+  { id: 'olho-geometrico', nome: 'Olho geométrico', local: 'Antebraço' },
+  { id: 'lobo-geometrico', nome: 'Lobo geométrico', local: 'Antebraço' },
+  { id: 'superacao', nome: 'Superação', local: 'Antebraço' },
+  { id: 'fases-da-lua', nome: 'Fases da lua', local: 'Costas' },
+  { id: 'olho-sol', nome: 'Olho e sol', local: 'Mão' },
+  { id: 'mandala-pescoco', nome: 'Mandala', local: 'Pescoço' },
+  { id: 'manga-fechada', nome: 'Braço fechado', local: 'Braço' },
+  { id: 'gnomo', nome: 'Gnomo e cogumelos' },
+  { id: 'coringa-e-rosa', nome: 'Coringa e rosa', local: 'Braço' },
+  { id: 'coruja', nome: 'Coruja geométrica' },
+  { id: 'triangulo-e-olho', nome: 'Triângulo e olho' },
 ];
 
 export const portfolio = ['costela-de-adao', 'olho-geometrico', 'mandala-pescoco', 'gnomo', 'beija-flor', 'coringa-e-rosa', 'buque', 'lobo-geometrico'];
@@ -53,7 +51,7 @@ export const depoimentos = [];
 
 // Pergunta sem resposta não aparece para o cliente.
 export const duvidas = [
-  { id: 'agendar', pergunta: 'Como faço para agendar?', resposta: 'Escolha uma tattoo no catálogo e toque em "Agendar esta tattoo". Você marca o dia e o horário, e o pedido chega no meu WhatsApp para eu confirmar.' },
+  { id: 'agendar', pergunta: 'Como faço para agendar?', resposta: 'Abra um combo e toque em "Agendar este combo". Você marca o dia e o horário, e o pedido chega no meu WhatsApp para eu confirmar.' },
   { id: 'sinal', pergunta: 'Precisa pagar sinal?', resposta: null },
   { id: 'pagamento', pergunta: 'Quais as formas de pagamento?', resposta: null },
   { id: 'local', pergunta: 'Onde fica o estúdio?', resposta: null },

@@ -1,7 +1,7 @@
 // Só para a demonstração: mesmo contrato da API, guardado neste navegador.
 import { tattoos, achar } from './catalogo.js';
 
-const K = 'vitrine-demo-4';
+const K = 'vitrine-demo-5';
 let mem;
 const ler = () => { if (mem) return mem; try { mem = JSON.parse(localStorage.getItem(K)); } catch { /* sem armazenamento */ } return mem ||= semente(); };
 const gravar = () => { try { localStorage.setItem(K, JSON.stringify(mem)); } catch { /* idem */ } };
@@ -14,18 +14,19 @@ function semente() {
   const pedido = `${daqui.getFullYear()}-${String(daqui.getMonth() + 1).padStart(2, '0')}-${String(daqui.getDate()).padStart(2, '0')}_1400`;
   // [nome, número, ofertas, horas atrás, origem, anúncio, passos [tipo, alvo, segundos]]
   const base = [
-    ['Exemplo Ana', '5537900000001', true, 3, 'instagram', 'video-1', [['inicio', null, 9], ['secao', 'depoimentos', 0], ['catalogo', 'antebraco', 38], ['tattoo', 'beija-flor', 71], ['agenda', 'beija-flor', 0], ['horario', 'beija-flor', 0], ['tattoo', 'buque', 26], ['whatsapp', 'beija-flor', 0]]],
-    ['Exemplo Bruno', '5537900000002', true, 20, 'instagram', 'video-1', [['inicio', null, 14], ['catalogo', 'antebraco', 52], ['tattoo', 'lobo-geometrico', 64], ['tattoo', 'olho-geometrico', 33], ['agenda', 'olho-geometrico', 0]]],
-    ['Exemplo Carla', '5537900000003', false, 30, 'facebook', 'foto-2', [['inicio', null, 6], ['catalogo', 'costas-mao-pescoco', 21], ['tattoo', 'fases-da-lua', 45]]],
-    ['Exemplo Diego', '5537900000004', true, 52, 'google', null, [['inicio', null, 11], ['catalogo', 'fechamento', 17]]],
+    ['Exemplo Ana', '5537900000001', true, 3, 'instagram', 'video-1', [['inicio', null, 9], ['secao', 'depoimentos', 0], ['catalogo', 'combo-3', 38], ['tattoo', 'sol-e-frase', 71], ['agenda', 'sol-e-frase', 0], ['horario', 'sol-e-frase', 0], ['tattoo', 'pai-e-filho', 26], ['whatsapp', 'sol-e-frase', 0]]],
+    ['Exemplo Bruno', '5537900000002', true, 20, 'instagram', 'video-1', [['inicio', null, 14], ['catalogo', 'combo-3', 52], ['tattoo', 'costela-de-adao', 64], ['tattoo', 'sol-e-frase', 33], ['agenda', 'sol-e-frase', 0]]],
+    ['Exemplo Carla', '5537900000003', false, 30, 'facebook', 'foto-2', [['inicio', null, 6], ['catalogo', 'combo-5', 21], ['tattoo', 'costela-de-adao', 45]]],
+    ['Exemplo Diego', '5537900000004', true, 52, 'google', null, [['inicio', null, 11], ['catalogo', 'combo-5', 17]]],
   ];
   return {
     aberturas: 9,
     leads: base.map(([nome, whatsapp, ofertas, h, origem, anuncio, passos]) => {
       let t = agora - h * 36e5;
       const inicio = t;
+      const combo = passos.find(([tipo]) => tipo === 'catalogo')[1];
       const eventos = passos.map(([tipo, alvo, s]) => {
-        const e = { id: id(), tipo, catalogo: tipo === 'catalogo' ? alvo : achar(tattoos, alvo)?.catalogo || null,
+        const e = { id: id(), tipo, catalogo: tipo === 'catalogo' || achar(tattoos, alvo) ? combo : null,
           tattoo: achar(tattoos, alvo) ? alvo : null, valor: tipo === 'secao' ? alvo : tipo === 'horario' ? pedido : null, ms: s * 1000, em: new Date(t).toISOString() };
         t += s * 1000 + 1000;
         return e;
