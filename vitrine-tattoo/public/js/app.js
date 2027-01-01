@@ -125,7 +125,8 @@ function mudarDica(sim) {
   if (el) el.hidden = !sim;
 }
 function mostrarDica() {
-  if (popup.open || calendario.aberta) return setTimeout(mostrarDica, 3000);
+  // Dentro do catálogo ele cobriria o botão de agendar.
+  if (popup.open || calendario.aberta || telaAtual !== 'inicio') return setTimeout(mostrarDica, 3000);
   mudarDica(true);
   setTimeout(mudarDica, 10000, false);
 }
@@ -152,6 +153,19 @@ function secaoDepoimentos() {
     ? depoimentos.map((d) => `<figure>${d.foto ? `<img src="fotos/${esc(d.foto)}" alt="Depoimento de ${esc(d.nome)}" loading="lazy">` : `<blockquote>${esc(d.texto)}</blockquote>`}<figcaption>${esc(d.nome)}</figcaption></figure>`).join('')
     : [1, 2, 3].map((n) => espaco(`Depoimento ${n}`, 'Print do WhatsApp ou comentário de um cliente seu')).join('');
   return `<section class="banda" id="depoimentos" data-secao><div class="faixa"><h2>Quem já tatuou comigo</h2></div><div class="trilho relatos">${itens}</div></section>`;
+}
+
+// Capa pronta já traz nome e valor na arte: o card não repete.
+function cardCatalogo(c) {
+  const temTattoos = tattoosDe(c).length > 0, tipo = ehCombo(c) ? 'combo' : 'catálogo';
+  const agendarBtn = `<button class="botao ${temTattoos ? 'simples' : ''}" data-agendar="${c.id}">Agendar este ${tipo}</button>`;
+  const acoes = (temTattoos ? `<a class="botao" href="#catalogo-${c.id}">Ver tattoos</a>` : '') + agendarBtn;
+  if (!c.inteira) return `<article><a class="cat-foto" href="#catalogo-${c.id}" tabindex="-1" aria-hidden="true">${foto(c.capa, '')}</a>
+    <div><h3>${esc(c.nome)}</h3><p>${esc(c.texto)}</p>${valor(c)}${acoes}</div></article>`;
+  const capa = `<img src="fotos/${c.capa}-720.webp" srcset="fotos/${c.capa}-720.webp 720w, fotos/${c.capa}.webp 1080w" sizes="(min-width:680px) 520px, calc(100vw - 64px)" width="1080" height="1350" loading="lazy" decoding="async" alt="">`;
+  return `<article class="inteira">${temTattoos ? `<a class="cat-foto" href="#catalogo-${c.id}" tabindex="-1" aria-hidden="true">${capa}</a>`
+    : `<button class="cat-foto" data-agendar="${c.id}" tabindex="-1" aria-hidden="true">${capa}</button>`}
+    <div><h3 class="oculto">${esc(c.nome)}, ${reais(c)}. ${esc(c.texto)}</h3>${acoes}</div></article>`;
 }
 
 /* ---------- Dúvidas em formato de conversa ---------- */
@@ -225,11 +239,7 @@ const telas = {
         <div class="trilho fotos" id="portfolio-fotos" tabindex="0" aria-label="Fotos do portfólio">${portfolio.map((id) => foto(id, achar(tattoos, id).nome)).join('')}</div></section>
       ${secaoDepoimentos()}
       <section id="catalogos" data-secao><div class="faixa"><h2>Catálogos disponíveis</h2><p class="intro">Escolha pelo valor, veja as tattoos e marque seu horário.</p>
-        <div class="lista-cat">${catalogos.map((c) => `<article ${c.inteira ? 'class="inteira"' : ''}>
-          <a class="cat-foto" href="#catalogo-${c.id}" tabindex="-1" aria-hidden="true">${foto(c.capa, '', c.inteira ? 'style="aspect-ratio:4/5" loading="lazy"' : undefined)}</a>
-          <div><h3>${esc(c.nome)}</h3><p>${esc(c.texto)}</p>${valor(c)}
-          <a class="botao" href="#catalogo-${c.id}">Ver tattoos</a>
-          <button class="botao simples" data-agendar="${c.id}">Agendar este ${ehCombo(c) ? 'combo' : 'catálogo'}</button></div></article>`).join('')}</div>
+        <div class="lista-cat">${catalogos.map(cardCatalogo).join('')}</div>
         </div></section>
       ${secaoDuvidas()}
       <section><div class="faixa"><div class="fecho"><h2>Vamos criar sua próxima tattoo?</h2>
@@ -274,7 +284,8 @@ const olheiro = new IntersectionObserver((lista) => {
 let telaAtual = null;
 function mostrar() {
   const rota = location.hash.slice(1) || 'inicio';
-  const c = rota.startsWith('catalogo-') ? achar(catalogos, rota.slice(9)) : null;
+  const pedido = rota.startsWith('catalogo-') ? achar(catalogos, rota.slice(9)) : null;
+  const c = pedido && tattoosDe(pedido).length ? pedido : null;
   if (c && !dentro) {
     // Ver catálogo pede cadastro. Quem fecha o pop-up continua na página inicial.
     if (telaAtual !== 'inicio') desenhar('inicio');
@@ -290,11 +301,12 @@ function mostrar() {
     rastreio.abrir(nome, { catalogo: c?.id });
     if (!primeira) app.querySelector('h1')?.focus({ preventScroll: true });
   }
-  if (nome === 'inicio' && SECOES.includes(rota)) document.getElementById(rota)?.scrollIntoView();
+  if (nome === 'inicio' && (pedido || SECOES.includes(rota))) document.getElementById(pedido ? 'catalogos' : rota)?.scrollIntoView();
   else scrollTo(0, 0);
   if (c) acompanharSlides(c.id);
 }
 function desenhar(nome, item) {
+  if (nome !== 'inicio') dica = false;
   olheiro.disconnect();
   clearTimeout(parado);
   app.innerHTML = telas[nome](item);
@@ -362,10 +374,14 @@ function visitanteNovo() {
   if (telaAtual === 'inicio') setTimeout(() => { if (!dentro && telaAtual === 'inicio' && !calendario.aberta) pedirCadastro(destino); }, 1500);
 }
 if (memoria.ler('visitante')) {
-  pedirSessao().then((s) => entrar(s), (e) => {
-    // Cadastro apagado: pede de novo. Falha de rede: deixa ver o catálogo sem rastrear.
-    if (e.status === 404 || e.status === 400) { memoria.apagar('visitante'); visitanteNovo(); }
-    else { dentro = true; mostrar(); }
+  // Quem volta vê a página na hora; os passos ficam na fila até a sessão chegar.
+  dentro = true;
+  rastreio.ligar();
+  mostrar();
+  pedirSessao().then(rastreio.iniciar, (e) => {
+    // Cadastro apagado: pede de novo. Falha de rede: segue sem rastrear.
+    rastreio.desligar();
+    if (e.status === 404 || e.status === 400) { memoria.apagar('visitante'); dentro = false; visitanteNovo(); }
   });
 } else {
   visitanteNovo();

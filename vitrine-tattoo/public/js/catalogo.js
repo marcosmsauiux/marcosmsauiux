@@ -16,6 +16,7 @@ export const estudio = {
 
 // preco: valor fechado em reais. de: preço anterior, riscado. vezes: parcelas no cartão.
 // inteira: a capa é uma arte 4:5 (1080x1350) e aparece sem corte.
+// Precisa de <capa>.webp (1080x1350) e <capa>-720.webp (720x900). Sem tattoos, o card mostra só a capa e o botão de agendar.
 // projetos: total de desenhos, quando a página ainda não mostra todos.
 export const catalogos = [
   { id: 'combo-3', nome: 'Combo 3 tattoos', capa: 'sol-e-frase', preco: 180,
@@ -35,12 +36,6 @@ export const tattoos = [
   { id: 'sol-e-frase', nome: 'Sol e frase', local: 'Ombro', catalogos: COMBOS },
   { id: 'costela-de-adao', nome: 'Costela-de-adão', catalogos: COMBOS },
   { id: 'pai-e-filho', nome: 'Pai e filho', local: 'Peito', catalogos: COMBOS },
-  { id: 'ampulheta-e-orquideas', nome: 'Ampulheta e orquídeas', catalogos: ['aura'] },
-  { id: 'rosa-e-chave', nome: 'Rosa e chave', catalogos: ['aura'] },
-  { id: 'peonia', nome: 'Peônia', catalogos: ['aura'] },
-  { id: 'libelula-e-lua', nome: 'Libélula e lua', catalogos: ['lumina'] },
-  { id: 'agua-viva', nome: 'Água-viva', catalogos: ['lumina'] },
-  { id: 'onca-e-lirio', nome: 'Onça e lírio', catalogos: ['lumina'] },
   { id: 'beija-flor', nome: 'Beija-flor e ramos', local: 'Antebraço' },
   { id: 'buque', nome: 'Buquê de flores' },
   { id: 'olho-geometrico', nome: 'Olho geométrico', local: 'Antebraço' },

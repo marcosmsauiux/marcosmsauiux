@@ -4,7 +4,7 @@ const ENVIO = 10_000;
 const NOVA_VISITA = 30 * 60_000;
 
 export function criarRastreio(api, renovar) {
-  let sessao = null, tela = null, fila = [], ultimoToque = 0, antes = 0, sumiuEm = 0, enviando = false;
+  let sessao = null, tela = null, fila = [], ultimoToque = 0, antes = 0, sumiuEm = 0, enviando = false, ligado = false;
 
   const novoId = () => crypto.randomUUID();
   const pendentes = () => {
@@ -53,7 +53,7 @@ export function criarRastreio(api, renovar) {
   setInterval(enviar, ENVIO);
 
   function abrir(tipo, { catalogo = null, tattoo = null } = {}) {
-    if (!sessao) return;
+    if (!ligado) return;
     medir();
     if (tela) fila.push(tela);
     antes = ultimoToque = performance.now();
@@ -61,10 +61,12 @@ export function criarRastreio(api, renovar) {
     enviar();
   }
   return {
-    iniciar(id) { sessao = id; },
+    ligar() { ligado = true; },
+    desligar() { ligado = false; sessao = tela = null; fila = []; },
+    iniciar(id) { ligado = true; sessao = id; enviar(); },
     abrir,
     marcar(tipo, { catalogo = null, tattoo = null, valor = null } = {}) {
-      if (!sessao) return;
+      if (!ligado) return;
       fila.push({ id: novoId(), tipo, catalogo, tattoo, valor, ms: 0 });
       // O toque no WhatsApp tira a pessoa da página: manda já, pelo caminho que sobrevive à saída.
       if (tipo === 'whatsapp' || tipo === 'instagram') despedir(); else enviar();

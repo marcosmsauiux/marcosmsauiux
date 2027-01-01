@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { analisar, resumir } from '../public/js/interesse.js';
-import { catalogos, tattoos, achar } from '../public/js/catalogo.js';
+import { estudio, catalogos, tattoos, achar } from '../public/js/catalogo.js';
 import { horariosDe, mensagemPedido } from '../public/js/agenda.js';
 import { mensagem } from '../public/js/painel.js';
 
@@ -64,7 +64,12 @@ test('todo item do catálogo tem foto e catálogo válidos', () => {
   }
   for (const c of catalogos) {
     assert.ok(c.preco > 0, c.id);
-    assert.ok(tattoos.some((t) => t.catalogos?.includes(c.id)), c.id);
+    for (const f of c.inteira ? [c.capa, c.capa + '-720'] : [c.capa]) assert.ok(existsSync(new URL(`../public/fotos/${f}.webp`, import.meta.url)), f);
   }
   assert.equal(new Set(tattoos.map((t) => t.id)).size, tattoos.length);
+});
+
+test('a foto de capa é pré-carregada no index', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes(`href="fotos/${estudio.foto || estudio.capa + '.webp'}"`));
 });

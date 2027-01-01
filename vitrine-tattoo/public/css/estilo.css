@@ -154,7 +154,7 @@ form{display:grid;gap:14px}
 .carrossel{--margem:max(20px,calc((100vw - 1120px)/2));display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:var(--margem);scroll-padding-inline:var(--margem);scrollbar-width:none;position:relative}
 .carrossel::-webkit-scrollbar{display:none}
 .carrossel article{flex:none;width:calc(100% - 16px);scroll-snap-align:start;scroll-snap-stop:always;background:var(--grafite);border-radius:var(--raio);padding:12px;display:grid;gap:12px}
-.carrossel img{width:100%;height:min(56svh,110vw);border-radius:var(--raio-p)}
+.carrossel img{width:100%;height:min(46svh,110vw);border-radius:var(--raio-p)}
 .carrossel article :focus-visible{outline-color:var(--fundo)}
 @media(prefers-reduced-motion:no-preference){.carrossel{scroll-behavior:smooth}}
 @media(min-width:760px){.carrossel{padding-right:calc(100vw - var(--margem) - 480px)}.carrossel article{width:480px}.carrossel img{height:min(60svh,520px)}}
@@ -197,9 +197,10 @@ form{display:grid;gap:14px}
 @media(prefers-reduced-motion:no-preference){.dica{animation:chegar .25s ease-out}}
 
 /* Capas prontas em 4:5: sempre inteiras. */
-.lista-cat .inteira{align-content:start}
+.lista-cat .inteira{grid-template:none;align-content:start}
 .lista-cat .inteira .cat-foto img{height:auto;min-height:0;aspect-ratio:4/5}
+.lista-cat button.cat-foto{display:block;width:100%;padding:0;border:0;background:none}
+.lista-cat .inteira>div{padding:12px 0 0}
 .carrossel.inteira img{width:auto;max-width:100%;justify-self:center;object-fit:contain}
 .preco s{display:block;color:var(--suave);font-size:17px}
 .preco small{display:block;color:var(--suave);font-size:15px;flex-basis:100%}
-.lista-cat .inteira .preco b{font-size:28px}
