@@ -19,7 +19,7 @@ export const estudio = {
 // capa: arte 4:5, mostrada sem corte. Precisa de <capa>.webp (1080x1350) e <capa>-720.webp (720x900).
 export const catalogos = [
   { id: 'aura', nome: 'Catálogo Aura', capa: 'capa-aura', de: 847, preco: 347, vezes: 3,
-    texto: '30 projetos exclusivos.',
+    texto: '29 projetos exclusivos.',
     regras: [
       ['Projetos', 'Só os desenhos do catálogo, sem alterações.'],
       ['Tamanho', 'Até 25 cm. Acima disso, R$ 35 por centímetro a mais. Tamanho menor não reduz o valor.'],
@@ -30,7 +30,7 @@ export const catalogos = [
       ['Exclusividade', 'Catálogo exclusivo Marcos Junio. Proibido o uso por outros tatuadores.'],
     ] },
   { id: 'lumina', nome: 'Catálogo Lumina', capa: 'capa-lumina', de: 350, preco: 199,
-    texto: '30 projetos exclusivos.',
+    texto: '29 projetos exclusivos.',
     regras: [
       ['Tamanho', 'Até 15 cm.'],
       ['Local da tatuagem', 'Antebraço, canela e panturrilha.'],
@@ -41,7 +41,7 @@ export const catalogos = [
 
 // Para incluir uma tattoo: foto em public/fotos/<id>.webp e uma linha aqui.
 // catalogos: ['aura'] coloca a tattoo dentro do catálogo. Sem isso, ela só serve ao portfólio.
-// numero: o que está escrito na foto. Ainda faltam o 21 do Aura e o 09 do Lumina.
+// numero: o que está escrito na foto. O Aura não tem o 21 e o Lumina não tem o 09.
 export const tattoos = [
   { id: 'sol-e-frase', nome: 'Sol e frase', local: 'Ombro' },
   { id: 'costela-de-adao', nome: 'Costela-de-adão' },
