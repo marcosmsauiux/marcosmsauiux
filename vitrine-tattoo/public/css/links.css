@@ -1,0 +1,9 @@
+.bio{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 20px max(32px,env(safe-area-inset-bottom))}
+.bio img{width:min(44vw,176px);height:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 5px var(--fundo),0 0 0 8px var(--lima)}
+.bio h1{font-size:clamp(38px,11vw,50px);margin-top:26px}
+.bio p{margin-top:12px;font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--suave)}
+.bio nav{display:grid;gap:14px;width:min(100%,400px);margin-top:28px}
+.bio .botao{position:relative;min-height:64px;padding-inline:60px;font-size:18px}
+.bio svg{position:absolute;left:24px;width:26px;height:26px}
+.bio .escuro{background:var(--grafite);color:#fff}
+.bio .escuro:hover{background:#000}
