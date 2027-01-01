@@ -32,7 +32,7 @@ export function mensagem(lead, a, desconto, prazoDias, agora = new Date()) {
   return `Oi, ${primeiro}! Aqui é o ${estudio.nome}, tatuador em ${estudio.cidade}.\n\n${gancho} ${oferta}\n\n${fim}\n\nSe não quiser mais receber mensagens, é só me avisar.`;
 }
 
-const SECAO = { portfolio: 'Portfólio', depoimentos: 'Depoimentos', catalogos: 'Catálogos', duvidas: 'Dúvidas' };
+const SECAO = { portfolio: 'Portfólio', depoimentos: 'Depoimentos', catalogos: 'Catálogos', duvidas: 'Dúvidas', regras: 'Regras do catálogo' };
 const PASSO = {
   inicio: () => 'Viu a página inicial',
   secao: (e) => `Chegou em ${SECAO[e.valor] || e.valor}`,

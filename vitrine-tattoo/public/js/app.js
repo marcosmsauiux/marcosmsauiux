@@ -94,6 +94,25 @@ function entrar(sessao, rota) {
   if (rota && location.hash.slice(1) !== rota) location.hash = rota; else mostrar();
 }
 
+/* ---------- Mural de regras ---------- */
+const mural = document.createElement('dialog');
+mural.id = 'mural';
+mural.className = 'folha';
+mural.setAttribute('aria-labelledby', 'mural-titulo');
+document.body.append(mural);
+function abrirMural(c) {
+  mural.innerHTML = `<i class="alfinete" aria-hidden="true"></i><h2 id="mural-titulo" tabindex="-1" autofocus>Regras do ${esc(c.nome)}</h2>
+    <dl>${c.regras.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
+    <button class="botao">Ver projetos</button>`;
+  mural.showModal();
+  mural.scrollTop = 0;
+  memoria.gravar(`regras-${c.id}`, true);
+  rastreio.marcar('secao', { catalogo: c.id, valor: 'regras' });
+}
+mural.addEventListener('click', (ev) => { if (ev.target === mural || ev.target.closest('.botao')) mural.close(); });
+// Só agora a pessoa começa a ver o primeiro desenho.
+mural.addEventListener('close', () => { slideAtual = null; aoPassar(); });
+
 /* ---------- Agenda ---------- */
 const calendario = criarAgenda({
   nome: () => memoria.ler('nome')?.trim(),
@@ -244,7 +263,7 @@ const telas = {
           <button class="botao vazado" data-agendar="${c.id}">Agendar horário</button></div></div></div>
       <div class="lista-cat"><div class="capa-cat">${capa(c)}</div></div>`, msg, c.id);
     return moldura(`<div class="faixa abre curto">${topo}</div>
-      <div class="faixa titulo passar"><p aria-live="polite"><span id="posicao">1</span> de ${lista.length}</p>${setas('carrossel')}</div>
+      <div class="faixa titulo passar"><p aria-live="polite"><span id="posicao">1</span> de ${lista.length}</p>${c.regras ? `<button class="regras" data-regras="${c.id}">Regras</button>` : ''}${setas('carrossel')}</div>
       <div class="carrossel" id="carrossel" tabindex="0" aria-label="Tattoos do ${esc(c.nome)}">${lista.map((t) => `<article data-slide="${t.id}">
         <img src="fotos/${t.id}.webp" alt="${esc(nomeTattoo(t))}" width="720" height="1080" loading="lazy" decoding="async">
         <button class="botao" data-agendar="${c.id}/${t.id}">Agendar esta tattoo</button></article>`).join('')}</div>
@@ -303,10 +322,14 @@ function mostrar() {
   }
   if (nome === 'inicio' && SECOES.includes(rota)) document.getElementById(rota)?.scrollIntoView();
   else scrollTo(0, 0);
-  if (c) acompanharSlides(c.id);
+  if (c) {
+    if (c.regras && !memoria.ler(`regras-${c.id}`)) abrirMural(c);
+    acompanharSlides(c.id);
+  }
 }
 function desenhar(nome, item) {
   if (nome !== 'inicio') dica = false;
+  if (mural.open) mural.close();
   olheiro.disconnect();
   olheiroCapas.disconnect();
   capasEmbaixo.clear();
@@ -335,6 +358,7 @@ function aoPassar() {
   app.querySelector('[data-rolar="1"]').disabled = i === cards.length - 1;
   // Só conta como "viu" quem para no card, não quem passa por ele.
   clearTimeout(parado);
+  if (mural.open) return;
   parado = setTimeout(() => {
     const id = s.dataset.slide;
     if (vendo !== id) { vendo = id; rastreio.abrir('tattoo', { catalogo: noCatalogo, tattoo: id }); }
@@ -358,6 +382,8 @@ app.addEventListener('click', (ev) => {
   if (z && dentro) rastreio.marcar('whatsapp', { catalogo: z.dataset.c || null, tattoo: z.dataset.t || null, valor: z.dataset.zap });
   if (alvo('[data-insta]') && dentro) rastreio.marcar('instagram');
   if (alvo('[data-fechar-dica]') || z) mudarDica(false);
+  const rg = alvo('[data-regras]');
+  if (rg) return abrirMural(achar(catalogos, rg.dataset.regras));
   const ag = alvo('[data-agendar]');
   if (ag) return agendar(ag.dataset.agendar);
   const r = alvo('[data-rolar]');

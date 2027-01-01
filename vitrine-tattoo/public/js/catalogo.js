@@ -15,12 +15,26 @@ export const estudio = {
 };
 
 // preco: valor fechado em reais. de: preço anterior, riscado. vezes: parcelas no cartão.
+// regras: mural que abre na primeira entrada no catálogo.
 // capa: arte 4:5, mostrada sem corte. Precisa de <capa>.webp (1080x1350) e <capa>-720.webp (720x900).
 export const catalogos = [
   { id: 'aura', nome: 'Catálogo Aura', capa: 'capa-aura', de: 847, preco: 347, vezes: 3,
-    texto: '30 projetos exclusivos.' },
+    texto: '30 projetos exclusivos.',
+    regras: [
+      ['Projetos', 'Só os desenhos do catálogo, sem alterações.'],
+      ['Tamanho', 'Até 25 cm. Acima disso, R$ 30 por centímetro a mais. Tamanho menor não reduz o valor.'],
+      ['Local da tatuagem', 'Qualquer parte do braço ou da perna.'],
+      ['Pagamento', 'R$ 347 no Pix ou em dinheiro, ou 3x de R$ 115,67 no cartão de crédito.'],
+      ['Agendamento', 'Sinal de 20% do valor, abatido no dia da tatuagem.'],
+      ['Exclusividade', 'Catálogo exclusivo Marcos Junio. Proibido o uso por outros tatuadores.'],
+    ] },
   { id: 'lumina', nome: 'Catálogo Lumina', capa: 'capa-lumina', de: 350, preco: 199,
-    texto: '30 projetos exclusivos.' },
+    texto: '30 projetos exclusivos.',
+    regras: [
+      ['Tamanho', 'Até 15 cm.'],
+      ['Local da tatuagem', 'Antebraço, canela e panturrilha.'],
+      ['Pagamento', 'R$ 199 no Pix ou em dinheiro, ou em 3x no cartão de crédito.'],
+    ] },
 ];
 
 // Para incluir uma tattoo: foto em public/fotos/<id>.webp e uma linha aqui.
@@ -111,22 +125,16 @@ export const depoimentos = [];
 // Pergunta sem resposta não aparece para o cliente.
 export const duvidas = [
   { id: 'agendar', pergunta: 'Como faço para agendar?', resposta: 'Abra um catálogo e toque no botão de agendar. Você marca o dia e o horário, e o pedido chega no meu WhatsApp para eu confirmar.' },
-  { id: 'sinal', pergunta: 'Precisa pagar sinal?', resposta: null },
-  { id: 'pagamento', pergunta: 'Quais as formas de pagamento?', resposta: null },
+  { id: 'sinal', pergunta: 'Precisa pagar sinal?', resposta: 'No Catálogo Aura, sim: 20% do valor, abatido no dia da tatuagem.' },
+  { id: 'pagamento', pergunta: 'Quais as formas de pagamento?', resposta: 'Pix, dinheiro ou cartão de crédito em até 3x.' },
   { id: 'local', pergunta: 'Onde fica o estúdio?', resposta: null },
 ];
 
+// Atendimento de segunda a sábado, das 9h às 19h: o último começa às 17h.
+const HORARIOS = ['09:00', '11:00', '13:00', '15:00', '17:00'];
 // Horários que você oferece. 0 é domingo, 6 é sábado. Lista vazia: dia fechado.
 export const agenda = {
-  semana: {
-    0: [],
-    1: ['09:00', '11:00', '14:00', '16:00', '18:00'],
-    2: ['09:00', '11:00', '14:00', '16:00', '18:00'],
-    3: ['09:00', '11:00', '14:00', '16:00', '18:00'],
-    4: ['09:00', '11:00', '14:00', '16:00', '18:00'],
-    5: ['09:00', '11:00', '14:00', '16:00', '18:00'],
-    6: ['09:00', '11:00', '14:00'],
-  },
+  semana: { 0: [], 1: HORARIOS, 2: HORARIOS, 3: HORARIOS, 4: HORARIOS, 5: HORARIOS, 6: HORARIOS },
   fechado: ['2027-01-01'], // feriados e folgas, no formato ano-mês-dia
   antecedencia: 1, // dias mínimos antes do horário
   meses: 3, // quantos meses à frente dá para escolher

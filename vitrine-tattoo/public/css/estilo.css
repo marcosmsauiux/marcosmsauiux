@@ -216,3 +216,18 @@ form{display:grid;gap:14px}
   /* O WhatsApp sobe um degrau para não encostar no botão de agendar. */
   #app:has(.carrossel) .flutuante{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+
+/* Mural: recado de papel preso com alfinete */
+#mural{overflow:visible;background:#fff;padding:28px 22px 18px}
+#mural[open]{display:flex;flex-direction:column}
+#mural h2{margin:0 0 4px;font-size:clamp(22px,6.6vw,28px);text-align:center}
+#mural dl{margin:0;overflow:auto;min-height:0}
+#mural dl div{padding:8px 0;border-bottom:1px solid var(--apoio-2)}
+#mural dl div:last-child{border:0}
+#mural dt{font:400 18px/1.2 "DM Serif Display",Georgia,serif}
+#mural dd{margin:2px 0 0;font-size:15px;line-height:1.4}
+#mural .botao{flex:none;margin-top:10px}
+.alfinete{position:absolute;top:-13px;left:50%;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#e2fb9c 0 16%,var(--lima) 44%,#86b31c);box-shadow:0 5px 8px #14181a59}
+.regras{min-height:44px;margin-left:auto;padding:4px 16px;border:0;border-radius:999px;background:var(--grafite);color:var(--fundo);font-weight:600}
+.regras:hover{background:var(--texto)}
+@media(prefers-reduced-motion:no-preference){#mural[open]{animation:pregar .35s cubic-bezier(.2,.9,.3,1.2)}@keyframes pregar{from{transform:translateY(-14px) rotate(-2.5deg);opacity:0}}}
