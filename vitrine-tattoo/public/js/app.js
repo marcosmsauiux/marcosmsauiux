@@ -243,7 +243,7 @@ const telas = {
         <div class="acoes"><a class="botao" ${externo} data-zap="projetos" data-c="${c.id}" href="${zap(msg)}">Ver projetos no WhatsApp</a>
           <button class="botao vazado" data-agendar="${c.id}">Agendar horário</button></div></div></div>
       <div class="lista-cat"><div class="capa-cat">${capa(c)}</div></div>`, msg, c.id);
-    return moldura(`<div class="faixa abre curto">${topo}${c.projetos > lista.length ? `<p>Aqui estão ${lista.length} dos ${c.projetos} projetos. Peça os outros no WhatsApp.</p>` : ''}</div>
+    return moldura(`<div class="faixa abre curto">${topo}</div>
       <div class="faixa titulo passar"><p aria-live="polite"><span id="posicao">1</span> de ${lista.length}</p>${setas('carrossel')}</div>
       <div class="carrossel" id="carrossel" tabindex="0" aria-label="Tattoos do ${esc(c.nome)}">${lista.map((t) => `<article data-slide="${t.id}">
         <img src="fotos/${t.id}.webp" alt="${esc(nomeTattoo(t))}" width="720" height="1080" loading="lazy" decoding="async">

@@ -146,15 +146,15 @@ form{display:grid;gap:14px}
 
 /* Um card por vez, com uma beirada do próximo para mostrar que passa para o lado */
 .passar{padding-block:0 12px;font-weight:600}
-.carrossel{--margem:max(20px,calc((100vw - 1120px)/2));display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:var(--margem);scroll-padding-inline:var(--margem);scrollbar-width:none;position:relative}
+.carrossel{--margem:max(20px,calc((100vw - 1120px)/2));--card:clamp(230px,calc((100svh - 240px)*2/3),calc(100vw - 56px));display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:var(--margem) calc(100vw - var(--margem) - var(--card));scroll-padding-inline:var(--margem);scrollbar-width:none;position:relative}
 .carrossel::-webkit-scrollbar{display:none}
-.carrossel article{flex:none;width:calc(100% - 16px);scroll-snap-align:start;scroll-snap-stop:always;background:var(--grafite);border-radius:var(--raio);display:grid}
+.carrossel article{flex:none;width:var(--card);scroll-snap-align:start;scroll-snap-stop:always;background:var(--grafite);border-radius:var(--raio);display:grid}
 .carrossel .botao{margin:10px}
-/* Foto 2:3. Em tela baixa, sobra para fora só o fim do braço, para o botão aparecer sem rolar. */
-.carrossel img{width:100%;height:auto;aspect-ratio:2/3;max-height:max(100svh - 240px,122vw - 49px);object-position:top;border-radius:var(--raio) var(--raio) var(--raio-p) var(--raio-p)}
+/* Foto 2:3 sempre inteira: a largura do card sai da altura livre, para o botão aparecer sem rolar. */
+.carrossel img{width:100%;height:auto;aspect-ratio:2/3;border-radius:var(--raio) var(--raio) var(--raio-p) var(--raio-p)}
 .carrossel article :focus-visible{outline-color:var(--fundo)}
 @media(prefers-reduced-motion:no-preference){.carrossel{scroll-behavior:smooth}}
-@media(min-width:760px){.carrossel{padding-right:calc(100vw - var(--margem) - 400px)}.carrossel article{width:400px}.carrossel img{max-height:max(100svh - 300px,480px)}}
+@media(min-width:760px){.carrossel{--card:clamp(320px,calc((100svh - 300px)*2/3),400px)}}
 
 .flutuante{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:4;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--lima);color:var(--texto);box-shadow:0 0 0 3px var(--fundo),0 6px 20px #14181a59}
 .flutuante:hover{background:#a6da2c}
