@@ -132,8 +132,8 @@ export const duvidas = [
   { id: 'local', pergunta: 'Onde fica o estúdio?', resposta: null },
 ];
 
-// Atendimento de segunda a sábado, das 9h às 19h. Cada tattoo leva de 2 a 3 horas, então são 3 por dia.
-const HORARIOS = ['09:00', '13:00', '16:00'];
+// Segunda a sábado. Cada tattoo leva de 2 a 3 horas; a última começa às 19h e termina às 21h.
+const HORARIOS = ['09:00', '13:00', '16:00', '19:00'];
 // Horários que você oferece. 0 é domingo, 6 é sábado. Lista vazia: dia fechado.
 export const agenda = {
   semana: { 0: [], 1: HORARIOS, 2: HORARIOS, 3: HORARIOS, 4: HORARIOS, 5: HORARIOS, 6: HORARIOS },
