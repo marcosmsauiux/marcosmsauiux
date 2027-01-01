@@ -129,7 +129,7 @@ export const duvidas = [
   { id: 'agendar', pergunta: 'Como faço para agendar?', resposta: 'Abra um catálogo e toque no botão de agendar. Você marca o dia e o horário, e o pedido chega no meu WhatsApp para eu confirmar.' },
   { id: 'sinal', pergunta: 'Precisa pagar sinal?', resposta: 'Sim, R$ 50 para reservar seu horário. Esse valor é abatido no dia da tatuagem.' },
   { id: 'pagamento', pergunta: 'Quais as formas de pagamento?', resposta: 'Pix, dinheiro ou cartão de crédito. Até 3x é sem juros; acima disso, tem juros.' },
-  { id: 'local', pergunta: 'Onde fica o estúdio?', resposta: null },
+  { id: 'local', pergunta: 'Onde fica o estúdio?', resposta: 'Rua Mato Grosso, 115, apto 3, Centro, Divinópolis-MG.' },
 ];
 
 // Segunda a sábado. Cada tattoo leva de 2 a 3 horas; a última começa às 19h e termina às 21h.
