@@ -109,9 +109,11 @@ section{padding-block:clamp(40px,7vw,80px)}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .fecho{background:var(--apoio);border-radius:var(--raio);padding:clamp(28px,6vw,56px) 24px;text-align:center;display:grid;gap:20px;justify-items:center}
-footer{background:var(--fundo);color:var(--suave);padding-block:8px 96px}
-footer .faixa{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}
-footer a{min-height:44px;display:inline-flex;align-items:center}
+footer{background:#000;color:#c9d0d3;text-align:center;padding-block:40px calc(28px + env(safe-area-inset-bottom))}
+footer p{margin:0 0 12px;line-height:1.8}
+footer b{color:#fff}
+footer .faixa div{display:flex;justify-content:center;gap:24px}
+footer a{min-height:44px;display:inline-flex;align-items:center;color:#fff}
 
 .voltar{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600;text-decoration:none;width:fit-content}
 .voltar:hover{text-decoration:underline}

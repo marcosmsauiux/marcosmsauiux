@@ -154,8 +154,8 @@ const moldura = (miolo, msg, catalogo = '') => `
     <nav aria-label="Seções"><a href="#portfolio">Portfólio</a><a href="#catalogos">Catálogos</a><a href="#duvidas">Dúvidas</a></nav>
     <button class="botao vazado menor" data-agendar="${catalogo}">Agendar</button></div></header>
   <main>${miolo}</main>
-  <footer><div class="faixa"><span>${estudio.nome}, ${estudio.cidade}, MG</span><a ${externo} data-insta href="https://www.instagram.com/${estudio.instagram}">Instagram</a>
-    <a href="#privacidade">Privacidade</a></div></footer>
+  <footer><div class="faixa"><p>Todos os direitos reservados<br>${estudio.cidade} - MG<br><b>Marcos Junio Ink</b></p>
+    <div><a ${externo} data-insta href="https://www.instagram.com/${estudio.instagram}">Instagram</a><a href="#privacidade">Privacidade</a></div></div></footer>
   <div class="dica" id="dica" ${dica ? '' : 'hidden'}><a ${externo} data-zap="dica" data-c="${catalogo}" href="${zap('Oi, Marcos! Tenho uma dúvida sobre tatuagem.')}">Tire suas dúvidas aqui</a>
     <button data-fechar-dica aria-label="Fechar aviso">${seta('M7 7l10 10M17 7L7 17')}</button></div>
   <a class="flutuante" ${externo} data-zap="flutuante" data-c="${catalogo}" href="${zap(msg)}" aria-label="Chamar no WhatsApp"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="${ZAP}"/></svg></a>`;
