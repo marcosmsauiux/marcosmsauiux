@@ -67,13 +67,13 @@ section{padding-block:clamp(40px,7vw,80px)}
 .espaco span{color:var(--suave);font-size:15px}
 
 .intro{margin-top:10px;color:var(--suave);max-width:52ch}
-/* Celular: capa de ponta a ponta, inteira. O botão fica sobre a mão, longe do texto da arte. */
-.lista-cat{display:grid;gap:12px;margin-top:24px}
+/* Capas inteiras em 4:5. O botão fica sobre a mão, longe do texto da arte. */
+.lista-cat{display:grid;gap:16px;margin-top:24px;padding-inline:max(20px,calc((100vw - 1120px)/2))}
 .capa-cat{display:block;position:relative;color:var(--texto)}
-.capa-cat img{width:100%;height:auto;aspect-ratio:4/5}
-.capa-cat .botao{position:absolute;right:12px;bottom:12px;min-height:48px;padding:8px 18px;box-shadow:0 2px 12px #14181a4d}
-@media(max-width:359px){.capa-cat .botao{padding-inline:12px;font-size:15px}}
-@media(min-width:680px){.lista-cat{grid-template-columns:1fr 1fr;gap:20px;padding-inline:max(20px,calc((100vw - 1120px)/2))}.capa-cat img{border-radius:var(--raio)}.capa-cat .botao{right:20px;bottom:20px}}
+.capa-cat img{width:100%;height:auto;aspect-ratio:4/5;border-radius:var(--raio)}
+.capa-cat .botao{position:absolute;right:12px;bottom:12px;min-height:48px;padding:8px 16px;box-shadow:0 2px 12px #14181a4d}
+@media(max-width:374px){.capa-cat .botao{right:10px;bottom:10px;padding-inline:12px;font-size:14px}}
+@media(min-width:680px){.lista-cat{grid-template-columns:1fr 1fr;gap:20px}.capa-cat .botao{right:20px;bottom:20px}}
 .preco span{display:block;color:var(--suave);font-size:15px}
 .preco b{color:var(--texto);font-size:34px;line-height:1.2;font-weight:700}
 .preco b:only-child{font-size:19px}

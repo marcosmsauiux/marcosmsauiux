@@ -152,7 +152,7 @@ function secaoDepoimentos() {
   return `<section class="banda" id="depoimentos" data-secao><div class="faixa"><h2>Quem já tatuou comigo</h2></div><div class="trilho relatos">${itens}</div></section>`;
 }
 
-const capa = (c, alt = '') => `<img src="fotos/${c.capa}-720.webp" srcset="fotos/${c.capa}-720.webp 720w, fotos/${c.capa}.webp 1080w" sizes="(min-width:680px) 550px, 100vw" width="1080" height="1350" loading="lazy" decoding="async" alt="${esc(alt)}">`;
+const capa = (c, alt = '') => `<img src="fotos/${c.capa}-720.webp" srcset="fotos/${c.capa}-720.webp 720w, fotos/${c.capa}.webp 1080w" sizes="(min-width:680px) 550px, calc(100vw - 40px)" width="1080" height="1350" loading="lazy" decoding="async" alt="${esc(alt)}">`;
 // A arte já traz nome e valor: o card é só ela, com o botão por cima.
 const cardCatalogo = (c) => `<a class="capa-cat" href="#catalogo-${c.id}">${capa(c, `${c.nome}, ${reais(c)}. ${c.texto}`)}<span class="botao">Ver catálogo</span></a>`;
 
