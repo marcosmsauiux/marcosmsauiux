@@ -39,7 +39,7 @@ section{padding-block:clamp(40px,7vw,80px)}
 @media(min-width:760px){.topo nav{display:flex}}
 
 .capa{display:grid;gap:22px;padding-block:8px 32px}
-.capa-foto img{object-position:50% 40%;width:100%;height:min(46svh,400px);border-radius:var(--raio)}
+.capa-foto img{object-position:50% 70%;width:100%;height:min(46svh,400px);border-radius:var(--raio)}
 .capa h1{font-size:clamp(46px,13vw,84px)}
 .capa p{margin-top:8px;font-size:18px;color:var(--suave)}
 .acoes{display:grid;gap:10px;margin-top:20px}
