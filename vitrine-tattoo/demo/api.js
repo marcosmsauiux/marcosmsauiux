@@ -14,9 +14,9 @@ function semente() {
   const pedido = `${daqui.getFullYear()}-${String(daqui.getMonth() + 1).padStart(2, '0')}-${String(daqui.getDate()).padStart(2, '0')}_1400`;
   // [nome, número, ofertas, horas atrás, origem, anúncio, passos [tipo, alvo, segundos]]
   const base = [
-    ['Exemplo Ana', '5537900000001', true, 3, 'instagram', 'video-1', [['inicio', null, 9], ['secao', 'depoimentos', 0], ['catalogo', 'aura', 38], ['tattoo', 'sol-e-frase', 71], ['agenda', 'sol-e-frase', 0], ['horario', 'sol-e-frase', 0], ['tattoo', 'pai-e-filho', 26], ['whatsapp', 'sol-e-frase', 0]]],
-    ['Exemplo Bruno', '5537900000002', true, 20, 'instagram', 'video-1', [['inicio', null, 14], ['catalogo', 'aura', 52], ['tattoo', 'costela-de-adao', 64], ['tattoo', 'sol-e-frase', 33], ['agenda', 'sol-e-frase', 0]]],
-    ['Exemplo Carla', '5537900000003', false, 30, 'facebook', 'foto-2', [['inicio', null, 6], ['catalogo', 'lumina', 21], ['tattoo', 'costela-de-adao', 45]]],
+    ['Exemplo Ana', '5537900000001', true, 3, 'instagram', 'video-1', [['inicio', null, 9], ['secao', 'depoimentos', 0], ['catalogo', 'aura', 38], ['tattoo', 'aura-rosa-chave', 71], ['agenda', 'aura-rosa-chave', 0], ['horario', 'aura-rosa-chave', 0], ['tattoo', 'aura-pocao', 26], ['whatsapp', 'aura-rosa-chave', 0]]],
+    ['Exemplo Bruno', '5537900000002', true, 20, 'instagram', 'video-1', [['inicio', null, 14], ['catalogo', 'aura', 52], ['tattoo', 'lumina-buque', 64], ['tattoo', 'aura-rosa-chave', 33], ['agenda', 'aura-rosa-chave', 0]]],
+    ['Exemplo Carla', '5537900000003', false, 30, 'facebook', 'foto-2', [['inicio', null, 6], ['catalogo', 'lumina', 21], ['tattoo', 'lumina-buque', 45]]],
     ['Exemplo Diego', '5537900000004', true, 52, 'google', null, [['inicio', null, 11], ['catalogo', 'lumina', 17]]],
   ];
   return {

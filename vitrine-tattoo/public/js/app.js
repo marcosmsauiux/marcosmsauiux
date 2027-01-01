@@ -25,7 +25,6 @@ const pedirSessao = async () => (await api.sessao({ visitante: memoria.ler('visi
 const rastreio = criarRastreio(api, pedirSessao);
 let dentro = false;
 
-const foto = (id, alt, extra = 'loading="lazy"') => `<img src="fotos/${id}.webp" alt="${esc(alt)}" width="352" height="352" ${extra}>`;
 const zap = (msg) => linkWhats(estudio.whatsapp, msg);
 const externo = 'target="_blank" rel="noopener"';
 const OI = 'Oi, Marcos! Vi sua página e quero fazer uma tatuagem.';
@@ -255,12 +254,12 @@ const telas = {
   inicio() {
     return moldura(`
       <section class="capa faixa" id="inicio">
-        <div class="capa-foto">${estudio.foto ? `<img src="fotos/${esc(estudio.foto)}" alt="${estudio.nome}" width="829" height="900" fetchpriority="high">` : foto(estudio.capa, achar(tattoos, estudio.capa).nome, 'fetchpriority="high"')}</div>
+        <div class="capa-foto"><img src="fotos/${esc(estudio.foto)}" alt="${estudio.nome}" width="829" height="900" fetchpriority="high"></div>
         <div><h1 tabindex="-1">${estudio.nome}</h1><p>Tatuador em ${estudio.cidade}. Blackwork, floral e geometria.</p>
           <div class="acoes"><a class="botao" href="#catalogos">Ver catálogos</a><button class="botao vazado" data-agendar="">Agendar horário</button></div></div>
       </section>
       <section id="portfolio" data-secao><div class="faixa titulo"><h2>Portfólio</h2>${setas('portfolio-fotos')}</div>
-        <div class="trilho fotos" id="portfolio-fotos" tabindex="0" aria-label="Fotos do portfólio">${portfolio.map((id) => foto(id, achar(tattoos, id).nome)).join('')}</div></section>
+        <div class="trilho fotos" id="portfolio-fotos" tabindex="0" aria-label="Fotos do portfólio">${portfolio.map((f) => `<img src="fotos/${f.id}.webp" alt="${esc(f.nome)}" width="${f.largura}" height="900" loading="lazy">`).join('')}</div></section>
       ${secaoDepoimentos()}
       <section id="catalogos" data-secao><div class="faixa"><h2>Catálogos disponíveis</h2><p class="intro">Escolha pelo valor e marque seu horário.</p>
         </div>

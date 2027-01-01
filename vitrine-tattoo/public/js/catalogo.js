@@ -43,7 +43,6 @@ export const catalogos = [
 // catalogos: ['aura'] coloca a tattoo dentro do catálogo. Sem isso, ela só serve ao portfólio.
 // numero: o que está escrito na foto. O Aura não tem o 21 e o Lumina não tem o 09.
 export const tattoos = [
-  { id: 'pai-e-filho', nome: 'Pai e filho', local: 'Peito' },
   { id: 'aura-caveira-lirios', numero: '01', nome: 'Caveira e lírios', catalogos: ['aura'] },
   { id: 'aura-serpente-lirios', numero: '02', nome: 'Serpente e lírios', catalogos: ['aura'] },
   { id: 'aura-ampulheta-orquideas', numero: '03', nome: 'Ampulheta e orquídeas', catalogos: ['aura'] },
@@ -102,28 +101,17 @@ export const tattoos = [
   { id: 'lumina-sol-rosto', numero: '28', nome: 'Sol com rosto', catalogos: ['lumina'] },
   { id: 'lumina-agua-viva', numero: '29', nome: 'Água-viva', catalogos: ['lumina'] },
   { id: 'lumina-serpente-flores', numero: '30', nome: 'Serpente e flores', catalogos: ['lumina'] },
-  { id: 'beija-flor-borboletas', nome: 'Beija-flor e borboletas', local: 'Antebraço' },
-  { id: 'ramo-de-flores', nome: 'Ramo de flores' },
-  { id: 'frase-costas', nome: 'Flor e frase', local: 'Costas' },
-  { id: 'sol-e-frase-ombro', nome: 'Sol e frase', local: 'Ombro' },
-  { id: 'raposa', nome: 'Raposa', local: 'Braço' },
-  { id: 'costela-de-adao-perna', nome: 'Costela-de-adão' },
-  { id: 'buque', nome: 'Buquê de flores' },
-  { id: 'olho-geometrico', nome: 'Olho geométrico', local: 'Antebraço' },
-  { id: 'lobo-geometrico', nome: 'Lobo geométrico', local: 'Antebraço' },
-  { id: 'superacao', nome: 'Superação', local: 'Antebraço' },
-  { id: 'fases-da-lua', nome: 'Fases da lua', local: 'Costas' },
-  { id: 'olho-sol', nome: 'Olho e sol', local: 'Mão' },
-  { id: 'mandala-pescoco', nome: 'Mandala', local: 'Pescoço' },
-  { id: 'manga-fechada', nome: 'Braço fechado', local: 'Braço' },
-  { id: 'gnomo', nome: 'Gnomo e cogumelos' },
-  { id: 'coringa-e-rosa', nome: 'Coringa e rosa', local: 'Braço' },
-  { id: 'coruja', nome: 'Coruja geométrica' },
-  { id: 'triangulo-e-olho', nome: 'Triângulo e olho' },
 ];
 
-// Femininas primeiro.
-export const portfolio = ['beija-flor-borboletas', 'ramo-de-flores', 'frase-costas', 'sol-e-frase-ombro', 'buque', 'raposa', 'costela-de-adao-perna', 'mandala-pescoco', 'gnomo', 'olho-geometrico', 'coringa-e-rosa', 'lobo-geometrico'];
+// Fotos inteiras, na proporção original, com 900 px de altura. Femininas primeiro.
+export const portfolio = [
+  { id: 'foto-beija-flor-borboletas', nome: 'Beija-flor e borboletas', largura: 675 },
+  { id: 'foto-ramo-de-flores', nome: 'Ramo de flores', largura: 663 },
+  { id: 'foto-frase-costas', nome: 'Flor e frase nas costas', largura: 675 },
+  { id: 'foto-sol-e-frase-ombro', nome: 'Sol e frase no ombro', largura: 684 },
+  { id: 'foto-raposa', nome: 'Raposa no braço', largura: 749 },
+  { id: 'foto-costela-de-adao-perna', nome: 'Costela-de-adão', largura: 908 },
+];
 
 // Só depoimento real. Print: { foto: 'print-1.webp', nome: 'Ana' }. Texto: { texto: '...', nome: 'Ana' }.
 export const depoimentos = [];
