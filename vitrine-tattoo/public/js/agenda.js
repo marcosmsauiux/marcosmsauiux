@@ -16,7 +16,7 @@ export const horariosDe = (d) =>
   (d < primeiroDia() || d > ultimoDia() || agenda.fechado.includes(iso(d)) ? [] : agenda.semana[d.getDay()] || []);
 
 export function mensagemPedido({ assunto, dia, hora, nome }) {
-  return `Oi, Marcos!${nome ? ` Aqui é ${nome}.` : ''} Quero agendar ${assunto}.\n\nDia: ${LONGO.format(dataDe(dia))}\nHorário: ${hora}\n\nEsse horário está livre?`;
+  return `Fala, Marcos!${nome ? ` Aqui é ${nome}.` : ''} Quero agendar ${assunto}.\n\nDia: ${LONGO.format(dataDe(dia))}\nHorário: ${hora}\n\nEsse horário está livre?`;
 }
 
 export function criarAgenda({ aoAbrir, aoEnviar, nome }) {

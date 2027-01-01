@@ -27,7 +27,7 @@ let dentro = false;
 
 const zap = (msg) => linkWhats(estudio.whatsapp, msg);
 const externo = 'target="_blank" rel="noopener"';
-const OI = 'Oi, Marcos! Vi sua página e quero fazer uma tatuagem.';
+const OI = 'Fala, Marcos! Vi sua página e quero fazer uma tatuagem.';
 const reais = (c) => `R$ ${c.preco.toLocaleString('pt-BR')}`;
 const valor = (c) => `<p class="preco">${c.de ? `<s><span class="oculto">De </span>R$ ${c.de}</s>` : ''}<b>${reais(c)}</b>${c.vezes
   ? `<small>ou ${c.vezes}x de R$ ${(c.preco / c.vezes).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} no cartão de crédito</small>` : ''}</p>`;
@@ -172,7 +172,7 @@ const moldura = (miolo, msg, catalogo = '') => `
   <main>${miolo}</main>
   <footer><div class="faixa"><p>Todos os direitos reservados<br>${estudio.cidade} - MG<br><b>Marcos Junio Ink</b></p>
     <div><a ${externo} data-insta href="https://www.instagram.com/${estudio.instagram}">Instagram</a><a href="#privacidade">Privacidade</a></div></div></footer>
-  <div class="dica" id="dica" ${dica ? '' : 'hidden'}><a ${externo} data-zap="dica" data-c="${catalogo}" href="${zap('Oi, Marcos! Tenho uma dúvida sobre tatuagem.')}">Tire suas dúvidas aqui</a>
+  <div class="dica" id="dica" ${dica ? '' : 'hidden'}><a ${externo} data-zap="dica" data-c="${catalogo}" href="${zap('Fala, Marcos! Tenho uma dúvida sobre tatuagem.')}">Tire suas dúvidas aqui</a>
     <button data-fechar-dica aria-label="Fechar aviso">${seta('M7 7l10 10M17 7L7 17')}</button></div>
   <a class="flutuante" ${externo} data-zap="flutuante" data-c="${catalogo}" href="${zap(msg)}" aria-label="Chamar no WhatsApp"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="${ZAP}"/></svg></a>`;
 const setas = (alvo) => `<div class="setas"><button data-rolar="-1" data-alvo="${alvo}" aria-label="Anterior">${seta('M15 5l-7 7 7 7')}</button><button data-rolar="1" data-alvo="${alvo}" aria-label="Próxima">${seta('M9 5l7 7-7 7')}</button></div>`;
@@ -214,7 +214,7 @@ function secaoDuvidas() {
     <div class="papo"><div class="papo-topo">${avatar(true)}<div><b>${estudio.nome}</b><span id="papo-estado">Respostas rápidas</span></div></div>
       <div class="falas" id="falas" role="log" aria-label="Conversa" tabindex="0">${papo.falas.map((f) => balao(f)).join('')}${papo.digitando ? DIGITANDO() : ''}</div>
       <div class="perguntas"><div id="opcoes">${opcoes()}</div>
-        <a class="botao" ${externo} data-zap="duvidas" href="${zap('Oi, Marcos! Tenho uma dúvida sobre tatuagem.')}">Perguntar no WhatsApp</a></div></div></div></section>`;
+        <a class="botao" ${externo} data-zap="duvidas" href="${zap('Fala, Marcos! Tenho uma dúvida sobre tatuagem.')}">Perguntar no WhatsApp</a></div></div></div></section>`;
 }
 // A conversa vive fora da tela: trocar de página no meio não perde nenhuma fala.
 function atualizarPapo() {
@@ -272,7 +272,7 @@ const telas = {
   catalogo(c) {
     const lista = tattoosDe(c);
     const topo = `<a class="voltar" href="#catalogos">${seta('M15 5l-7 7 7 7')}Catálogos</a><h1 tabindex="-1">${esc(c.nome)}</h1>${valor(c)}`;
-    const msg = `Oi, Marcos! Vi o ${c.nome} (${reais(c)}) e quero ver os projetos.`;
+    const msg = `Fala, Marcos! Vi o ${c.nome} (${reais(c)}) e quero ver os projetos.`;
     // Enquanto os desenhos não chegam, o catálogo leva para a conversa.
     if (!lista.length) return moldura(`<div class="faixa abre"><div>${topo}<p>${esc(c.texto)} Me chame que eu te mostro.</p>
         <div class="acoes"><a class="botao" ${externo} data-zap="projetos" data-c="${c.id}" href="${zap(msg)}">Ver projetos no WhatsApp</a>
@@ -283,10 +283,10 @@ const telas = {
       <div class="carrossel" id="carrossel" tabindex="0" aria-label="Tattoos do ${esc(c.nome)}">${lista.map((t) => `<article data-slide="${t.id}">
         <img src="fotos/${t.id}.webp" alt="${esc(nomeTattoo(t))}" width="720" height="1080" loading="lazy" decoding="async">
         <button class="botao" data-agendar="${c.id}/${t.id}">Agendar esta tattoo</button></article>`).join('')}</div>
-      <section><div class="faixa"><div class="fecho"><h2>Não achou a sua?</h2><a class="botao" ${externo} data-zap="fecho" data-c="${c.id}" href="${zap(`Oi, Marcos! Vi o ${c.nome} e tenho uma ideia de tatuagem.`)}">Contar minha ideia</a></div></div></section>`, msg, c.id);
+      <section><div class="faixa"><div class="fecho"><h2>Não achou a sua?</h2><a class="botao" ${externo} data-zap="fecho" data-c="${c.id}" href="${zap(`Fala, Marcos! Vi o ${c.nome} e tenho uma ideia de tatuagem.`)}">Contar minha ideia</a></div></div></section>`, msg, c.id);
   },
   privacidade() {
-    const msg = 'Oi, Marcos! Quero apagar meus dados da sua página.';
+    const msg = 'Fala, Marcos! Quero apagar meus dados da sua página.';
     return moldura(`<article class="faixa leitura"><a class="voltar" href="#inicio">${seta('M15 5l-7 7 7 7')}Voltar</a><h1 tabindex="-1">Como uso seus dados</h1>
       <h2>O que guardo</h2><p>Seu nome, seu WhatsApp, as seções, os catálogos e as tattoos que você abriu, o tempo em cada tela, o dia e o horário que você escolheu, os toques nos botões, de qual anúncio ou site você veio e se usou celular ou computador.</p>
       <h2>Quando começa</h2><p>Só depois que você preenche o cadastro. Antes disso, a página apenas soma uma visita anônima no total do dia.</p>
