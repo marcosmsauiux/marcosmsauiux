@@ -22,7 +22,7 @@ As fotos atuais são recortes provisórios de prints do Instagram, com 352 px. T
 
 ## Colocar no ar
 
-1. Crie um Postgres (Supabase ou Neon) e rode `banco/esquema.sql`.
+1. Crie um Postgres (Supabase ou Neon) e rode `banco/esquema.sql`. No Supabase, rode também `banco/supabase.sql` e conecte com o usuário `vitrine`.
 2. Importe o repositório na Vercel com Root Directory `vitrine-tattoo`.
 3. Configure as variáveis de `.env.exemplo`. No Supabase, `DATABASE_CA` é obrigatório.
 4. Nos anúncios, use `?utm_source=instagram&utm_campaign=NOME&utm_content=ANUNCIO`.
