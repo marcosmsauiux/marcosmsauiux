@@ -231,3 +231,6 @@ form{display:grid;gap:14px}
 .regras{min-height:44px;margin-left:auto;padding:4px 16px;border:0;border-radius:999px;background:var(--grafite);color:var(--fundo);font-weight:600}
 .regras:hover{background:var(--texto)}
 @media(prefers-reduced-motion:no-preference){#mural[open]{animation:pregar .35s cubic-bezier(.2,.9,.3,1.2)}@keyframes pregar{from{transform:translateY(-14px) rotate(-2.5deg);opacity:0}}}
+#mural .destaque{margin:8px 0;padding:10px 14px;border:0;border-radius:var(--raio-p);background:#e6f7bd}
+/* Sombra embaixo só enquanto ainda há regra para rolar. */
+#mural dl{background:linear-gradient(#fff0,#fff 70%) bottom/100% 44px no-repeat local,linear-gradient(#14181a00,#14181a2e) bottom/100% 14px no-repeat scroll}

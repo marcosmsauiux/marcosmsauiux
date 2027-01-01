@@ -102,7 +102,7 @@ mural.setAttribute('aria-labelledby', 'mural-titulo');
 document.body.append(mural);
 function abrirMural(c) {
   mural.innerHTML = `<i class="alfinete" aria-hidden="true"></i><h2 id="mural-titulo" tabindex="-1" autofocus>Regras do ${esc(c.nome)}</h2>
-    <dl>${c.regras.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
+    <dl>${c.regras.map(([t, d, classe]) => `<div${classe ? ` class="${classe}"` : ''}><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
     <button class="botao">Ver projetos</button>`;
   mural.showModal();
   mural.scrollTop = 0;

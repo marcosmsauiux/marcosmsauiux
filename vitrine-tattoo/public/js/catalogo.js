@@ -25,7 +25,8 @@ export const catalogos = [
       ['Tamanho', 'Até 25 cm. Acima disso, R$ 30 por centímetro a mais. Tamanho menor não reduz o valor.'],
       ['Local da tatuagem', 'Qualquer parte do braço ou da perna.'],
       ['Pagamento', 'R$ 347 no Pix ou em dinheiro, ou 3x de R$ 115,67 no cartão de crédito.'],
-      ['Agendamento', 'Sinal de 20% do valor, abatido no dia da tatuagem.'],
+      ['Agendamento', 'Sinal de R$ 50, abatido no dia da tatuagem.'],
+      ['Brinde', 'Pague o valor total no agendamento e ganhe 1 mini tattoo.', 'destaque'],
       ['Exclusividade', 'Catálogo exclusivo Marcos Junio. Proibido o uso por outros tatuadores.'],
     ] },
   { id: 'lumina', nome: 'Catálogo Lumina', capa: 'capa-lumina', de: 350, preco: 199,
@@ -34,6 +35,7 @@ export const catalogos = [
       ['Tamanho', 'Até 15 cm.'],
       ['Local da tatuagem', 'Antebraço, canela e panturrilha.'],
       ['Pagamento', 'R$ 199 no Pix ou em dinheiro, ou em 3x no cartão de crédito.'],
+      ['Agendamento', 'Sinal de R$ 50, abatido no dia da tatuagem.'],
     ] },
 ];
 
@@ -125,7 +127,7 @@ export const depoimentos = [];
 // Pergunta sem resposta não aparece para o cliente.
 export const duvidas = [
   { id: 'agendar', pergunta: 'Como faço para agendar?', resposta: 'Abra um catálogo e toque no botão de agendar. Você marca o dia e o horário, e o pedido chega no meu WhatsApp para eu confirmar.' },
-  { id: 'sinal', pergunta: 'Precisa pagar sinal?', resposta: 'No Catálogo Aura, sim: 20% do valor, abatido no dia da tatuagem.' },
+  { id: 'sinal', pergunta: 'Precisa pagar sinal?', resposta: 'Sim, R$ 50 para reservar seu horário. Esse valor é abatido no dia da tatuagem.' },
   { id: 'pagamento', pergunta: 'Quais as formas de pagamento?', resposta: 'Pix, dinheiro ou cartão de crédito em até 3x.' },
   { id: 'local', pergunta: 'Onde fica o estúdio?', resposta: null },
 ];
