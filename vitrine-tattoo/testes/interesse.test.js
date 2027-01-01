@@ -18,9 +18,9 @@ test('pedido e agenda pesam mais que tempo na preferência', () => {
   const a = analisar(lead(
     { tipo: 'tattoo', tattoo: 'gnomo', ms: 40_000 },
     { tipo: 'tattoo', tattoo: 'buque', ms: 5000 }, { tipo: 'agenda', tattoo: 'buque' },
-    { tipo: 'horario', valor: '2027-01-05_1400' }, { tipo: 'whatsapp', tattoo: 'buque', catalogo: 'combo-3' }));
+    { tipo: 'horario', valor: '2027-01-05_1400' }, { tipo: 'whatsapp', tattoo: 'buque', catalogo: 'aura' }));
   assert.equal(a.pecas[0].id, 'buque');
-  assert.equal(a.catalogos[0].id, 'combo-3');
+  assert.equal(a.catalogos[0].id, 'aura');
   assert.equal(a.temperatura, 'Quente');
   assert.match(mensagem({ nome: 'Ana' }, a, 0, 7), /Você pediu 05\/01 às 14:00/);
 });
@@ -64,7 +64,7 @@ test('todo item do catálogo tem foto e catálogo válidos', () => {
   }
   for (const c of catalogos) {
     assert.ok(c.preco > 0, c.id);
-    for (const f of c.inteira ? [c.capa, c.capa + '-720'] : [c.capa]) assert.ok(existsSync(new URL(`../public/fotos/${f}.webp`, import.meta.url)), f);
+    for (const f of [c.capa, c.capa + '-720']) assert.ok(existsSync(new URL(`../public/fotos/${f}.webp`, import.meta.url)), f);
   }
   assert.equal(new Set(tattoos.map((t) => t.id)).size, tattoos.length);
 });

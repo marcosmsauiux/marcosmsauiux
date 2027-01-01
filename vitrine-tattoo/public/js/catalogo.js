@@ -6,7 +6,7 @@ export const estudio = {
   whatsapp: '5537999498604',
   instagram: 'marcosjunioink',
   // Sua foto em public/fotos/, por exemplo 'marcos.webp'. Sem ela, a capa usa uma tattoo.
-  foto: null,
+  foto: 'marcos.webp',
   capa: 'olho-sol',
   // Rosto que aparece na conversa das dúvidas.
   avatar: 'avatar.webp',
@@ -15,27 +15,21 @@ export const estudio = {
 };
 
 // preco: valor fechado em reais. de: preço anterior, riscado. vezes: parcelas no cartão.
-// inteira: a capa é uma arte 4:5 (1080x1350) e aparece sem corte.
-// Precisa de <capa>.webp (1080x1350) e <capa>-720.webp (720x900). Sem tattoos, o card mostra só a capa e o botão de agendar.
+// capa: arte 4:5, mostrada sem corte. Precisa de <capa>.webp (1080x1350) e <capa>-720.webp (720x900).
 // projetos: total de desenhos, quando a página ainda não mostra todos.
 export const catalogos = [
-  { id: 'combo-3', nome: 'Combo 3 tattoos', capa: 'sol-e-frase', preco: 180,
-    texto: 'Três tattoos por um valor só.' },
-  { id: 'combo-5', nome: 'Combo 5 tattoos', capa: 'costela-de-adao', preco: 300,
-    texto: 'Cinco tattoos por um valor só.' },
-  { id: 'aura', nome: 'Catálogo Aura', capa: 'capa-aura', inteira: true, de: 847, preco: 347, vezes: 3, projetos: 30,
+  { id: 'aura', nome: 'Catálogo Aura', capa: 'capa-aura', de: 847, preco: 347, vezes: 3, projetos: 30,
     texto: '30 projetos exclusivos.' },
-  { id: 'lumina', nome: 'Catálogo Lumina', capa: 'capa-lumina', inteira: true, de: 350, preco: 199, projetos: 30,
+  { id: 'lumina', nome: 'Catálogo Lumina', capa: 'capa-lumina', de: 350, preco: 199, projetos: 30,
     texto: '30 projetos exclusivos.' },
 ];
-const COMBOS = ['combo-3', 'combo-5'];
 
 // Para incluir uma tattoo: foto em public/fotos/<id>.webp e uma linha aqui.
-// catalogos: em quais combos ela entra. Sem isso, só aparece no portfólio.
+// catalogos: ['aura'] coloca a tattoo dentro do catálogo. Sem isso, ela só serve ao portfólio.
 export const tattoos = [
-  { id: 'sol-e-frase', nome: 'Sol e frase', local: 'Ombro', catalogos: COMBOS },
-  { id: 'costela-de-adao', nome: 'Costela-de-adão', catalogos: COMBOS },
-  { id: 'pai-e-filho', nome: 'Pai e filho', local: 'Peito', catalogos: COMBOS },
+  { id: 'sol-e-frase', nome: 'Sol e frase', local: 'Ombro' },
+  { id: 'costela-de-adao', nome: 'Costela-de-adão' },
+  { id: 'pai-e-filho', nome: 'Pai e filho', local: 'Peito' },
   { id: 'beija-flor', nome: 'Beija-flor e ramos', local: 'Antebraço' },
   { id: 'buque', nome: 'Buquê de flores' },
   { id: 'olho-geometrico', nome: 'Olho geométrico', local: 'Antebraço' },
@@ -58,7 +52,7 @@ export const depoimentos = [];
 
 // Pergunta sem resposta não aparece para o cliente.
 export const duvidas = [
-  { id: 'agendar', pergunta: 'Como faço para agendar?', resposta: 'Abra um catálogo ou combo e toque no botão de agendar. Você marca o dia e o horário, e o pedido chega no meu WhatsApp para eu confirmar.' },
+  { id: 'agendar', pergunta: 'Como faço para agendar?', resposta: 'Abra um catálogo e toque no botão de agendar. Você marca o dia e o horário, e o pedido chega no meu WhatsApp para eu confirmar.' },
   { id: 'sinal', pergunta: 'Precisa pagar sinal?', resposta: null },
   { id: 'pagamento', pergunta: 'Quais as formas de pagamento?', resposta: null },
   { id: 'local', pergunta: 'Onde fica o estúdio?', resposta: null },
