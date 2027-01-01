@@ -188,7 +188,7 @@ form{display:grid;gap:14px}
 .enviar .botao:disabled{background:var(--apoio-2);opacity:1;color:var(--suave);cursor:default}
 
 .dica{position:fixed;right:max(88px,calc(env(safe-area-inset-right) + 88px));bottom:calc(22px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;background:#fff;border-radius:24px 24px 6px 24px;box-shadow:0 4px 18px #14181a40}
-.dica[hidden]{display:none}
+.dica[hidden]{display:none;opacity:0}
 .dica a{min-height:48px;padding-left:18px;display:flex;align-items:center;font-weight:600;text-decoration:none}
 .dica button{width:44px;height:48px;border:0;background:none;display:grid;place-items:center;color:var(--suave)}
 @media(prefers-reduced-motion:no-preference){.dica{animation:chegar .25s ease-out}}
@@ -197,6 +197,7 @@ form{display:grid;gap:14px}
 .preco small{display:block;color:var(--suave);font-size:15px;flex-basis:100%}
 
 .flutuante,.dica{transition:opacity .2s,visibility .2s}
+.dica{transition:opacity .3s,visibility .2s,display .3s allow-discrete}
 .sobre-capa .flutuante,.sobre-capa .dica{opacity:0;visibility:hidden}
 
 /* Dentro do catálogo o cabeçalho encolhe: a foto é o que importa. */

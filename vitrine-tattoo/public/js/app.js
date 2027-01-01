@@ -133,7 +133,7 @@ function agendar(alvo) {
     : { titulo: 'Horário para tatuar', assunto: 'uma tatuagem' });
 }
 
-// O balão do WhatsApp aparece uma vez por visita, nunca por cima de um pop-up.
+// O balão do WhatsApp aparece uma vez por visita, por 3 segundos, nunca por cima de um pop-up.
 let dica = false;
 function mudarDica(sim) {
   dica = sim;
@@ -141,10 +141,10 @@ function mudarDica(sim) {
   if (el) el.hidden = !sim;
 }
 function mostrarDica() {
-  // Dentro do catálogo ele cobriria o botão de agendar.
-  if (popup.open || calendario.aberta || telaAtual !== 'inicio') return setTimeout(mostrarDica, 3000);
+  // Dentro do catálogo ele cobriria o botão de agendar. Sobre as capas ou com a aba escondida, ninguém o veria.
+  if (popup.open || calendario.aberta || telaAtual !== 'inicio' || document.hidden || capasEmbaixo.size) return setTimeout(mostrarDica, 1000);
   mudarDica(true);
-  setTimeout(mudarDica, 10000, false);
+  setTimeout(mudarDica, 3000, false);
 }
 setTimeout(mostrarDica, 5000);
 
