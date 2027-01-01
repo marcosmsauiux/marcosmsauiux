@@ -43,8 +43,8 @@ popup.setAttribute('aria-labelledby', 'cadastro-titulo');
 popup.setAttribute('closedby', 'none');
 popup.innerHTML = `<h2 id="cadastro-titulo" tabindex="-1" autofocus>Veja os catálogos e valores</h2>
   <form id="entrar" novalidate>
-    <label class="campo"><span>Nome <small>(obrigatório)</small></span><input id="nome" name="nome" autocomplete="given-name" required minlength="2" maxlength="60"></label>
-    <label class="campo"><span>WhatsApp <small>(obrigatório)</small></span><input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(37) 90000-0000" required></label>
+    <label class="campo"><span>Nome <i aria-hidden="true">*</i></span><input id="nome" name="nome" autocomplete="given-name" required minlength="2" maxlength="60"></label>
+    <label class="campo"><span>WhatsApp <i aria-hidden="true">*</i></span><input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(37) 90000-0000" required></label>
     <label class="marca"><input id="ofertas" name="ofertas" type="checkbox"><span>Quero receber descontos</span></label>
     <p class="erro" role="alert"></p>
     <button class="botao">Ver catálogos</button>

@@ -78,7 +78,7 @@ section{padding-block:clamp(40px,7vw,80px)}
 .preco b{color:var(--texto);font-size:34px;line-height:1.2;font-weight:700}
 .preco b:only-child{font-size:19px}
 
-.papo{margin-top:22px;border-radius:var(--raio);background:#efe8dd url(../fotos/papel-conversa.svg) 0 0/300px;overflow:hidden}
+.papo{margin-top:22px;border-radius:var(--raio);background:#efe8dd url(../fotos/papel-conversa.svg?2) 0 0/300px;overflow:hidden}
 .papo-topo{display:flex;gap:12px;align-items:center;padding:14px 18px;background:#000;color:#fff}
 .papo-topo div{display:grid;line-height:1.3}
 .papo-topo span:not(.avatar){font-size:14px;color:#c9d0d3}
@@ -138,8 +138,8 @@ form{display:grid;gap:14px}
 .folha h2{font-size:30px;margin:0 48px 18px 0}
 #cadastro .aviso{text-align:center}
 #cadastro h2{margin-right:0}
-.campo small{font-weight:400;color:var(--suave)}
-.campo input[aria-invalid=true]{border:2px solid var(--erro)}
+.campo i,#cadastro .erro{color:#4b7000;font-style:normal}
+.campo input[aria-invalid=true]{border:2px solid #6a9a0c}
 .fechar{position:absolute;top:18px;right:18px;width:44px;height:44px;border:0;border-radius:50%;background:var(--apoio-2);display:grid;place-items:center}
 @media(max-width:560px){.folha{margin:auto auto 12px}}
 
