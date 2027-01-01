@@ -19,7 +19,7 @@ export const estudio = {
 // capa: arte 4:5, mostrada sem corte. Precisa de <capa>.webp (1080x1350) e <capa>-720.webp (720x900).
 export const catalogos = [
   { id: 'aura', nome: 'Catálogo Aura', capa: 'capa-aura', de: 847, preco: 347, vezes: 3,
-    texto: '29 projetos exclusivos.',
+    texto: '30 projetos exclusivos.',
     regras: [
       ['Projetos', 'Só os desenhos do catálogo, sem alterações.'],
       ['Tamanho', 'Até 25 cm. Acima disso, R$ 35 por centímetro a mais. Tamanho menor não reduz o valor.'],
@@ -41,7 +41,7 @@ export const catalogos = [
 
 // Para incluir uma tattoo: foto em public/fotos/<id>.webp e uma linha aqui.
 // catalogos: ['aura'] coloca a tattoo dentro do catálogo. Sem isso, ela só serve ao portfólio.
-// numero: o que está escrito na foto. O Aura não tem o 21 e o Lumina não tem o 09.
+// numero: o que está escrito na foto. O Lumina não tem o 09.
 export const tattoos = [
   { id: 'aura-caveira-lirios', numero: '01', nome: 'Caveira e lírios', catalogos: ['aura'] },
   { id: 'aura-serpente-lirios', numero: '02', nome: 'Serpente e lírios', catalogos: ['aura'] },
@@ -63,6 +63,7 @@ export const tattoos = [
   { id: 'aura-borboleta-peonias', numero: '18', nome: 'Borboleta e peônias', catalogos: ['aura'] },
   { id: 'aura-rosto-peonias', numero: '19', nome: 'Rosto e peônias', catalogos: ['aura'] },
   { id: 'aura-espelho-peonia', numero: '20', nome: 'Espelho e peônia', catalogos: ['aura'] },
+  { id: 'aura-dragao-cerejeira', numero: '21', nome: 'Dragão e flores de cerejeira', catalogos: ['aura'] },
   { id: 'aura-lirios-sol-lua', numero: '22', nome: 'Lírios, sol e lua', catalogos: ['aura'] },
   { id: 'aura-mariposa-copo-de-leite', numero: '23', nome: 'Mariposa e copo-de-leite', catalogos: ['aura'] },
   { id: 'aura-bailarina-peonia', numero: '24', nome: 'Bailarina e peônia', catalogos: ['aura'] },
