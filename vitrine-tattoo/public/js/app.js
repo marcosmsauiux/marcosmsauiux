@@ -256,7 +256,7 @@ const telas = {
       <section class="capa faixa" id="inicio">
         <div class="capa-foto"><img src="fotos/${esc(estudio.foto)}" alt="${estudio.nome}" width="829" height="900" fetchpriority="high"></div>
         <div><h1 tabindex="-1">${estudio.nome}</h1><p>Tatuador em ${estudio.cidade}. Blackwork, floral e geometria.</p>
-          <div class="acoes"><a class="botao" href="#catalogos">Ver catálogos</a><button class="botao vazado" data-agendar="">Agendar horário</button></div></div>
+          <div class="acoes"><a class="botao" href="#catalogos">Ver catálogos promocionais</a><button class="botao vazado" data-agendar="">Agendar horário</button></div></div>
       </section>
       <section id="portfolio" data-secao><div class="faixa titulo"><h2>Portfólio</h2>${setas('portfolio-fotos')}</div>
         <div class="trilho fotos" id="portfolio-fotos" tabindex="0" aria-label="Fotos do portfólio">${portfolio.map((f) => `<img src="fotos/${f.id}.webp" alt="${esc(f.nome)}" width="${f.largura}" height="900" loading="lazy">`).join('')}</div></section>
