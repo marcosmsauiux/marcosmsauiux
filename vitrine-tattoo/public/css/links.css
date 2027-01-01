@@ -4,7 +4,9 @@
 .bio p{margin-top:12px;font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--suave)}
 .bio nav{display:grid;gap:14px;width:min(100%,400px);margin-top:28px}
 .bio .botao{position:relative;min-height:64px;padding-inline:58px 22px;font-size:clamp(15px,4.4vw,18px)}
-.bio svg{position:absolute;left:22px;width:26px;height:26px}
+.bio .botao svg{position:absolute;left:22px;width:26px;height:26px}
 .bio .escuro{background:var(--grafite);color:#fff}
 .bio .escuro:hover{background:#000}
 @media(min-width:440px){.bio .botao{padding-inline:58px}}
+.bio address{display:flex;align-items:center;gap:6px;margin-top:28px;font-style:normal;font-weight:600;color:var(--suave)}
+.bio address svg{width:20px;height:20px}
