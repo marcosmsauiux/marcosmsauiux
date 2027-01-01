@@ -40,12 +40,11 @@ const popup = document.createElement('dialog');
 popup.id = 'cadastro';
 popup.className = 'folha';
 popup.setAttribute('aria-labelledby', 'cadastro-titulo');
-popup.innerHTML = `<button type="button" class="fechar" aria-label="Fechar">
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <h2 id="cadastro-titulo" tabindex="-1" autofocus>Veja os catálogos e valores</h2>
-  <form id="entrar">
-    <label class="campo">Nome<input id="nome" name="nome" autocomplete="given-name" required minlength="2" maxlength="60"></label>
-    <label class="campo">WhatsApp<input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(37) 90000-0000" required></label>
+popup.setAttribute('closedby', 'none');
+popup.innerHTML = `<h2 id="cadastro-titulo" tabindex="-1" autofocus>Veja os catálogos e valores</h2>
+  <form id="entrar" novalidate>
+    <label class="campo"><span>Nome <small>(obrigatório)</small></span><input id="nome" name="nome" autocomplete="given-name" required minlength="2" maxlength="60"></label>
+    <label class="campo"><span>WhatsApp <small>(obrigatório)</small></span><input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(37) 90000-0000" required></label>
     <label class="marca"><input id="ofertas" name="ofertas" type="checkbox"><span>Quero receber descontos</span></label>
     <p class="erro" role="alert"></p>
     <button class="botao">Ver catálogos</button>
@@ -59,9 +58,23 @@ function pedirCadastro(rota = null) {
   destino = rota;
   if (!popup.open) popup.showModal();
 }
-popup.querySelector('.fechar').onclick = () => popup.close();
+// O cadastro é obrigatório: só sai da frente para a pessoa ler a página de privacidade.
 popup.querySelector('.aviso a').onclick = () => popup.close();
-popup.addEventListener('click', (ev) => { if (ev.target === popup) popup.close(); });
+popup.addEventListener('cancel', (ev) => ev.preventDefault());
+popup.addEventListener('close', () => setTimeout(() => {
+  if (!dentro && location.hash !== '#privacidade') pedirCadastro(destino);
+}, 100));
+function conferir() {
+  const d = form.whatsapp.value.replace(/\D/g, '').replace(/^55(?=\d{11}$)/, '');
+  const erros = [[form.nome, form.nome.value.trim().length < 2, 'Escreva seu nome.'],
+    [form.whatsapp, d.length !== 11, 'Escreva seu WhatsApp com DDD e 9 números.']];
+  for (const [campo, ruim] of erros) campo.setAttribute('aria-invalid', ruim);
+  return erros.find(([, ruim]) => ruim);
+}
+form.addEventListener('input', (ev) => {
+  ev.target.removeAttribute('aria-invalid');
+  form.querySelector('.erro').textContent = '';
+});
 form.whatsapp.addEventListener('input', () => {
   const c = form.whatsapp;
   let d = c.value.replace(/\D/g, '');
@@ -72,6 +85,8 @@ form.whatsapp.addEventListener('input', () => {
 form.addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const botao = form.querySelector('.botao'), aviso = form.querySelector('.erro');
+  const falta = conferir();
+  if (falta) { aviso.textContent = falta[2]; return falta[0].focus(); }
   botao.disabled = true; botao.textContent = 'Abrindo…'; aviso.textContent = '';
   try {
     const r = await api.entrar({ nome: form.nome.value, whatsapp: form.whatsapp.value, ofertas: form.ofertas.checked, ...contexto });
@@ -82,6 +97,8 @@ form.addEventListener('submit', async (ev) => {
     entrar(r.sessao, destino || 'catalogos');
   } catch (e) {
     aviso.textContent = e.message;
+    // Falha nossa ou de internet: ninguém fica preso no cadastro.
+    if (!(e.status < 500)) aviso.insertAdjacentHTML('beforeend', ` <a ${externo} href="${zap(OI)}">Chamar no WhatsApp</a>`);
   } finally {
     botao.disabled = false; botao.textContent = 'Ver catálogos';
   }
@@ -306,7 +323,7 @@ function mostrar() {
   const rota = location.hash.slice(1) || 'inicio';
   const c = rota.startsWith('catalogo-') ? achar(catalogos, rota.slice(9)) : null;
   if (c && !dentro) {
-    // Ver catálogo pede cadastro. Quem fecha o pop-up continua na página inicial.
+    // Ver catálogo pede cadastro. A página inicial fica atrás do pop-up.
     if (telaAtual !== 'inicio') desenhar('inicio');
     history.replaceState(null, '', '#catalogos');
     return pedirCadastro(rota);
@@ -326,6 +343,7 @@ function mostrar() {
     if (c.regras && !memoria.ler(`regras-${c.id}`)) abrirMural(c);
     acompanharSlides(c.id);
   }
+  if (!dentro && !primeira && nome === 'inicio') pedirCadastro(destino);
 }
 function desenhar(nome, item) {
   if (nome !== 'inicio') dica = false;
@@ -402,7 +420,10 @@ addEventListener('hashchange', mostrar);
 function visitanteNovo() {
   mostrar();
   // Um respiro para a pessoa ver de quem é a página antes do pop-up.
-  if (telaAtual === 'inicio') setTimeout(() => { if (!dentro && telaAtual === 'inicio' && !calendario.aberta) pedirCadastro(destino); }, 1500);
+  if (telaAtual === 'inicio') setTimeout(function pedir() {
+    if (dentro || telaAtual !== 'inicio') return;
+    if (calendario.aberta) setTimeout(pedir, 1000); else pedirCadastro(destino);
+  }, 1500);
 }
 if (memoria.ler('visitante')) {
   // Quem volta vê a página na hora; os passos ficam na fila até a sessão chegar.

@@ -137,6 +137,9 @@ form{display:grid;gap:14px}
 .folha::backdrop{background:#14181a8c}
 .folha h2{font-size:30px;margin:0 48px 18px 0}
 #cadastro .aviso{text-align:center}
+#cadastro h2{margin-right:0}
+.campo small{font-weight:400;color:var(--suave)}
+.campo input[aria-invalid=true]{border:2px solid var(--erro)}
 .fechar{position:absolute;top:18px;right:18px;width:44px;height:44px;border:0;border-radius:50%;background:var(--apoio-2);display:grid;place-items:center}
 @media(max-width:560px){.folha{margin:auto auto 12px}}
 
