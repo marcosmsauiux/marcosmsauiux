@@ -63,7 +63,7 @@ export function resumir({ leads, aberturas, dias }, agora = Date.now()) {
     funil: [
       { nome: 'Abriram a página', total: aberturas, quem: [] },
       etapa('Deixaram nome e WhatsApp', novos),
-      etapa('Abriram um combo', novos.filter((l) => fez(l, 'catalogo'))),
+      etapa('Abriram um catálogo', novos.filter((l) => fez(l, 'catalogo'))),
       etapa('Abriram a agenda', novos.filter((l) => fez(l, 'agenda'))),
       etapa('Foram para o WhatsApp', novos.filter((l) => fez(l, 'whatsapp'))),
     ],

@@ -32,7 +32,7 @@ export function mensagem(lead, a, desconto, prazoDias, agora = new Date()) {
   return `Oi, ${primeiro}! Aqui é o ${estudio.nome}, tatuador em ${estudio.cidade}.\n\n${gancho} ${oferta}\n\n${fim}\n\nSe não quiser mais receber mensagens, é só me avisar.`;
 }
 
-const SECAO = { portfolio: 'Portfólio', depoimentos: 'Depoimentos', catalogos: 'Combos', duvidas: 'Dúvidas' };
+const SECAO = { portfolio: 'Portfólio', depoimentos: 'Depoimentos', catalogos: 'Catálogos', duvidas: 'Dúvidas' };
 const PASSO = {
   inicio: () => 'Viu a página inicial',
   secao: (e) => `Chegou em ${SECAO[e.valor] || e.valor}`,
@@ -130,7 +130,7 @@ export function montarPainel(el, api) {
         <div><b>${tempo(media)}</b><span>tempo médio por pessoa</span></div></section>
       <section class="faixa quadros">
         <div><h2>Até onde chegam</h2>${barras('etapa', r.funil, 'total')}</div>
-        <div><h2>Combos por atenção</h2>${barras('catalogo', r.catalogos.map((x) => ({ ...x, nome: nomeC(x.id) })), 'ms')}</div>
+        <div><h2>Catálogos por atenção</h2>${barras('catalogo', r.catalogos.map((x) => ({ ...x, nome: nomeC(x.id) })), 'ms')}</div>
         <div><h2>Tattoos por atenção</h2>${barras('tattoo', (todas ? r.pecas : r.pecas.slice(0, 6)).map((x) => ({ ...x, nome: nomeT(x.id) })), 'ms')}
           ${r.pecas.length > 6 ? `<button class="mais" data-todas>${todas ? 'Mostrar só as 6 primeiras' : `Ver todas (${r.pecas.length})`}</button>` : ''}</div>
       </section>

@@ -14,12 +14,18 @@ export const estudio = {
   rascunho: false,
 };
 
-// preco: valor fechado em reais.
+// preco: valor fechado em reais. de: preço anterior, riscado. vezes: parcelas no cartão.
+// inteira: a capa é uma arte 4:5 (1080x1350) e aparece sem corte.
+// projetos: total de desenhos, quando a página ainda não mostra todos.
 export const catalogos = [
   { id: 'combo-3', nome: 'Combo 3 tattoos', capa: 'sol-e-frase', preco: 180,
     texto: 'Três tattoos por um valor só.' },
   { id: 'combo-5', nome: 'Combo 5 tattoos', capa: 'costela-de-adao', preco: 300,
     texto: 'Cinco tattoos por um valor só.' },
+  { id: 'aura', nome: 'Catálogo Aura', capa: 'capa-aura', inteira: true, de: 847, preco: 347, vezes: 3, projetos: 30,
+    texto: '30 projetos exclusivos.' },
+  { id: 'lumina', nome: 'Catálogo Lumina', capa: 'capa-lumina', inteira: true, de: 350, preco: 199, projetos: 30,
+    texto: '30 projetos exclusivos.' },
 ];
 const COMBOS = ['combo-3', 'combo-5'];
 
@@ -29,6 +35,12 @@ export const tattoos = [
   { id: 'sol-e-frase', nome: 'Sol e frase', local: 'Ombro', catalogos: COMBOS },
   { id: 'costela-de-adao', nome: 'Costela-de-adão', catalogos: COMBOS },
   { id: 'pai-e-filho', nome: 'Pai e filho', local: 'Peito', catalogos: COMBOS },
+  { id: 'ampulheta-e-orquideas', nome: 'Ampulheta e orquídeas', catalogos: ['aura'] },
+  { id: 'rosa-e-chave', nome: 'Rosa e chave', catalogos: ['aura'] },
+  { id: 'peonia', nome: 'Peônia', catalogos: ['aura'] },
+  { id: 'libelula-e-lua', nome: 'Libélula e lua', catalogos: ['lumina'] },
+  { id: 'agua-viva', nome: 'Água-viva', catalogos: ['lumina'] },
+  { id: 'onca-e-lirio', nome: 'Onça e lírio', catalogos: ['lumina'] },
   { id: 'beija-flor', nome: 'Beija-flor e ramos', local: 'Antebraço' },
   { id: 'buque', nome: 'Buquê de flores' },
   { id: 'olho-geometrico', nome: 'Olho geométrico', local: 'Antebraço' },
@@ -51,7 +63,7 @@ export const depoimentos = [];
 
 // Pergunta sem resposta não aparece para o cliente.
 export const duvidas = [
-  { id: 'agendar', pergunta: 'Como faço para agendar?', resposta: 'Abra um combo e toque em "Agendar este combo". Você marca o dia e o horário, e o pedido chega no meu WhatsApp para eu confirmar.' },
+  { id: 'agendar', pergunta: 'Como faço para agendar?', resposta: 'Abra um catálogo ou combo e toque no botão de agendar. Você marca o dia e o horário, e o pedido chega no meu WhatsApp para eu confirmar.' },
   { id: 'sinal', pergunta: 'Precisa pagar sinal?', resposta: null },
   { id: 'pagamento', pergunta: 'Quais as formas de pagamento?', resposta: null },
   { id: 'local', pergunta: 'Onde fica o estúdio?', resposta: null },

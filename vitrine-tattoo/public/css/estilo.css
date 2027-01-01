@@ -195,3 +195,11 @@ form{display:grid;gap:14px}
 .dica a{min-height:48px;padding-left:18px;display:flex;align-items:center;font-weight:600;text-decoration:none}
 .dica button{width:44px;height:48px;border:0;background:none;display:grid;place-items:center;color:var(--suave)}
 @media(prefers-reduced-motion:no-preference){.dica{animation:chegar .25s ease-out}}
+
+/* Capas prontas em 4:5: sempre inteiras. */
+.lista-cat .inteira{align-content:start}
+.lista-cat .inteira .cat-foto img{height:auto;min-height:0;aspect-ratio:4/5}
+.carrossel.inteira img{width:auto;max-width:100%;justify-self:center;object-fit:contain}
+.preco s{display:block;color:var(--suave);font-size:17px}
+.preco small{display:block;color:var(--suave);font-size:15px;flex-basis:100%}
+.lista-cat .inteira .preco b{font-size:28px}
