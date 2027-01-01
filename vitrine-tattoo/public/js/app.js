@@ -1,6 +1,6 @@
 import { api } from './api.js';
 import { criarRastreio } from './rastreio.js';
-import { estudio, catalogos, tattoos, portfolio, depoimentos, duvidas, achar, linkWhats } from './catalogo.js';
+import { estudio, catalogos, tattoos, portfolio, depoimentos, duvidas, achar, nomeTattoo, linkWhats } from './catalogo.js';
 import { criarAgenda } from './agenda.js';
 
 const app = document.getElementById('app');
@@ -109,7 +109,7 @@ function agendar(alvo) {
   const [catalogo, tattoo] = alvo.split('/');
   const c = achar(catalogos, catalogo), t = achar(tattoos, tattoo);
   calendario.abrir(c
-    ? { titulo: `${c.nome}, ${reais(c)}`, assunto: `${t ? `a tattoo "${t.nome}"` : 'uma tattoo'} do ${c.nome} (${reais(c)})`,
+    ? { titulo: `${c.nome}, ${reais(c)}`, assunto: `${t ? `a tattoo ${nomeTattoo(t)},` : 'uma tattoo'} do ${c.nome} (${reais(c)})`,
       foto: t?.id || c.capa, catalogo: c.id, tattoo: t?.id }
     : { titulo: 'Horário para tatuar', assunto: 'uma tatuagem' });
 }
@@ -243,10 +243,10 @@ const telas = {
         <div class="acoes"><a class="botao" ${externo} data-zap="projetos" data-c="${c.id}" href="${zap(msg)}">Ver projetos no WhatsApp</a>
           <button class="botao vazado" data-agendar="${c.id}">Agendar horário</button></div></div></div>
       <div class="lista-cat"><div class="capa-cat">${capa(c)}</div></div>`, msg, c.id);
-    return moldura(`<div class="faixa abre">${topo}${c.projetos > lista.length ? `<p>Aqui estão ${lista.length} dos ${c.projetos} projetos. Peça os outros no WhatsApp.</p>` : ''}</div>
+    return moldura(`<div class="faixa abre curto">${topo}${c.projetos > lista.length ? `<p>Aqui estão ${lista.length} dos ${c.projetos} projetos. Peça os outros no WhatsApp.</p>` : ''}</div>
       <div class="faixa titulo passar"><p aria-live="polite"><span id="posicao">1</span> de ${lista.length}</p>${setas('carrossel')}</div>
       <div class="carrossel" id="carrossel" tabindex="0" aria-label="Tattoos do ${esc(c.nome)}">${lista.map((t) => `<article data-slide="${t.id}">
-        ${foto(t.id, t.nome, '')}
+        <img src="fotos/${t.id}.webp" alt="${esc(nomeTattoo(t))}" width="720" height="1080" loading="lazy" decoding="async">
         <button class="botao" data-agendar="${c.id}/${t.id}">Agendar esta tattoo</button></article>`).join('')}</div>
       <section><div class="faixa"><div class="fecho"><h2>Não achou a sua?</h2><a class="botao" ${externo} data-zap="fecho" data-c="${c.id}" href="${zap(`Oi, Marcos! Vi o ${c.nome} e tenho uma ideia de tatuagem.`)}">Contar minha ideia</a></div></div></section>`, msg, c.id);
   },

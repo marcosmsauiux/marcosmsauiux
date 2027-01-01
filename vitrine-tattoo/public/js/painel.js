@@ -1,4 +1,4 @@
-import { estudio, catalogos, tattoos, duvidas, achar, linkWhats } from './catalogo.js';
+import { estudio, catalogos, tattoos, duvidas, achar, nomeTattoo, linkWhats } from './catalogo.js';
 import { analisar, resumir } from './interesse.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -10,7 +10,7 @@ const fuso = { timeZone: 'America/Sao_Paulo' };
 const hora = (d) => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', ...fuso });
 const dia = (d) => new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', ...fuso });
 const fone = (w) => w.replace(/^55(\d\d)(\d{5})(\d{4})$/, '($1) $2-$3');
-const nomeT = (id) => achar(tattoos, id)?.nome || id;
+const nomeT = (id) => { const t = achar(tattoos, id); return t ? nomeTattoo(t) : id; };
 const nomeC = (id) => achar(catalogos, id)?.nome || id;
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const STATUS = { novo: 'Novo', chamado: 'Já chamei', agendou: 'Agendou', sem_interesse: 'Sem interesse' };
@@ -23,7 +23,7 @@ export function mensagem(lead, a, desconto, prazoDias, agora = new Date()) {
   const peca = a.pecas.find((p) => p.whats || p.agenda);
   const cat = a.catalogos[0];
   // Só cita o que a pessoa fez de propósito (abrir a agenda, pedir). Tempo de tela não entra na mensagem.
-  const gancho = peca ? `Você se interessou pela tattoo "${nomeT(peca.id)}" na minha página.`
+  const gancho = peca ? `Você se interessou pela tattoo ${nomeT(peca.id)} na minha página.`
     : cat ? `Você viu o meu ${nomeC(cat.id)}.` : 'Você passou pela minha página.';
   const oferta = desconto > 0
     ? `Consigo ${desconto}% de desconto para você, fechando até ${dia(+agora + prazoDias * 864e5)}.`

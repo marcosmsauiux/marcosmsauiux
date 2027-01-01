@@ -26,10 +26,41 @@ export const catalogos = [
 
 // Para incluir uma tattoo: foto em public/fotos/<id>.webp e uma linha aqui.
 // catalogos: ['aura'] coloca a tattoo dentro do catálogo. Sem isso, ela só serve ao portfólio.
+// numero: o que está escrito na foto. No Lumina há dois 20 e nenhum 09; o nome diferencia.
 export const tattoos = [
   { id: 'sol-e-frase', nome: 'Sol e frase', local: 'Ombro' },
   { id: 'costela-de-adao', nome: 'Costela-de-adão' },
   { id: 'pai-e-filho', nome: 'Pai e filho', local: 'Peito' },
+  { id: 'lumina-lotus-estrelas', numero: '01', nome: 'Lótus e estrelas', catalogos: ['lumina'] },
+  { id: 'lumina-girassol', numero: '02', nome: 'Girassol', catalogos: ['lumina'] },
+  { id: 'lumina-lirio-estrelas', numero: '03', nome: 'Lírio e estrelas', catalogos: ['lumina'] },
+  { id: 'lumina-lirio', numero: '04', nome: 'Lírio', catalogos: ['lumina'] },
+  { id: 'lumina-onca-lirio', numero: '05', nome: 'Onça e lírio', catalogos: ['lumina'] },
+  { id: 'lumina-borboletas-ramo', numero: '06', nome: 'Borboletas e ramo', catalogos: ['lumina'] },
+  { id: 'lumina-onca', numero: '07', nome: 'Onça', catalogos: ['lumina'] },
+  { id: 'lumina-peonia', numero: '08', nome: 'Peônia', catalogos: ['lumina'] },
+  { id: 'lumina-lotus-folhas', numero: '10', nome: 'Lótus e folhas', catalogos: ['lumina'] },
+  { id: 'lumina-duas-borboletas', numero: '11', nome: 'Duas borboletas', catalogos: ['lumina'] },
+  { id: 'lumina-libelula-lua', numero: '12', nome: 'Libélula e lua', catalogos: ['lumina'] },
+  { id: 'lumina-folhagem', numero: '13', nome: 'Folhagem', catalogos: ['lumina'] },
+  { id: 'lumina-libelula-sol', numero: '14', nome: 'Libélula, lua e raios', catalogos: ['lumina'] },
+  { id: 'lumina-sol-lua', numero: '15', nome: 'Sol e lua', catalogos: ['lumina'] },
+  { id: 'lumina-ramo-lua', numero: '16', nome: 'Ramo e lua', catalogos: ['lumina'] },
+  { id: 'lumina-lotus-haste', numero: '17', nome: 'Lótus com haste', catalogos: ['lumina'] },
+  { id: 'lumina-fada-arco', numero: '18', nome: 'Fada com arco', catalogos: ['lumina'] },
+  { id: 'lumina-fada-lua', numero: '19', nome: 'Fada na lua', catalogos: ['lumina'] },
+  { id: 'lumina-espelho-peonia', numero: '20', nome: 'Espelho e peônia', catalogos: ['lumina'] },
+  { id: 'lumina-gato-coracao', numero: '20', nome: 'Gato e coração', catalogos: ['lumina'] },
+  { id: 'lumina-borboleta', numero: '21', nome: 'Borboleta', catalogos: ['lumina'] },
+  { id: 'lumina-folhas-fita', numero: '22', nome: 'Folhas em fita', catalogos: ['lumina'] },
+  { id: 'lumina-beija-flor', numero: '23', nome: 'Beija-flor e orquídea', catalogos: ['lumina'] },
+  { id: 'lumina-buque', numero: '24', nome: 'Buquê de flores', catalogos: ['lumina'] },
+  { id: 'lumina-libelula-flores', numero: '25', nome: 'Libélula e flores', catalogos: ['lumina'] },
+  { id: 'lumina-ramo-florido', numero: '26', nome: 'Ramo florido', catalogos: ['lumina'] },
+  { id: 'lumina-serpente-ramos', numero: '27', nome: 'Serpente e ramos', catalogos: ['lumina'] },
+  { id: 'lumina-sol-rosto', numero: '28', nome: 'Sol com rosto', catalogos: ['lumina'] },
+  { id: 'lumina-agua-viva', numero: '29', nome: 'Água-viva', catalogos: ['lumina'] },
+  { id: 'lumina-serpente-flores', numero: '30', nome: 'Serpente e flores', catalogos: ['lumina'] },
   { id: 'beija-flor', nome: 'Beija-flor e ramos', local: 'Antebraço' },
   { id: 'buque', nome: 'Buquê de flores' },
   { id: 'olho-geometrico', nome: 'Olho geométrico', local: 'Antebraço' },
@@ -74,5 +105,6 @@ export const agenda = {
   meses: 3, // quantos meses à frente dá para escolher
 };
 
+export const nomeTattoo = (t) => (t.numero ? `nº ${t.numero}, ${t.nome}` : t.nome);
 export const achar = (lista, id) => lista.find((x) => x.id === id);
 export const linkWhats = (numero, msg) => `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;

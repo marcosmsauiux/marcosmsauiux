@@ -148,11 +148,13 @@ form{display:grid;gap:14px}
 .passar{padding-block:0 12px;font-weight:600}
 .carrossel{--margem:max(20px,calc((100vw - 1120px)/2));display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:var(--margem);scroll-padding-inline:var(--margem);scrollbar-width:none;position:relative}
 .carrossel::-webkit-scrollbar{display:none}
-.carrossel article{flex:none;width:calc(100% - 16px);scroll-snap-align:start;scroll-snap-stop:always;background:var(--grafite);border-radius:var(--raio);padding:12px;display:grid;gap:12px}
-.carrossel img{width:auto;max-width:100%;justify-self:center;object-fit:contain;height:min(46svh,110vw);border-radius:var(--raio-p)}
+.carrossel article{flex:none;width:calc(100% - 16px);scroll-snap-align:start;scroll-snap-stop:always;background:var(--grafite);border-radius:var(--raio);display:grid}
+.carrossel .botao{margin:10px}
+/* Foto 2:3. Em tela baixa, sobra para fora só o fim do braço, para o botão aparecer sem rolar. */
+.carrossel img{width:100%;height:auto;aspect-ratio:2/3;max-height:max(100svh - 240px,122vw - 49px);object-position:top;border-radius:var(--raio) var(--raio) var(--raio-p) var(--raio-p)}
 .carrossel article :focus-visible{outline-color:var(--fundo)}
 @media(prefers-reduced-motion:no-preference){.carrossel{scroll-behavior:smooth}}
-@media(min-width:760px){.carrossel{padding-right:calc(100vw - var(--margem) - 480px)}.carrossel article{width:480px}.carrossel img{height:min(60svh,520px)}}
+@media(min-width:760px){.carrossel{padding-right:calc(100vw - var(--margem) - 400px)}.carrossel article{width:400px}.carrossel img{max-height:max(100svh - 300px,480px)}}
 
 .flutuante{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:4;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--lima);color:var(--texto);box-shadow:0 0 0 3px var(--fundo),0 6px 20px #14181a59}
 .flutuante:hover{background:#a6da2c}
@@ -196,3 +198,21 @@ form{display:grid;gap:14px}
 
 .flutuante,.dica{transition:opacity .2s,visibility .2s}
 .sobre-capa .flutuante,.sobre-capa .dica{opacity:0;visibility:hidden}
+
+/* Dentro do catálogo o cabeçalho encolhe: a foto é o que importa. */
+.curto{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;padding-bottom:0}
+.curto .voltar{flex-basis:100%}
+.curto h1{font-size:clamp(26px,7.4vw,48px)}
+.curto .preco{margin:0;flex-wrap:nowrap}
+.curto .preco b{font-size:22px}
+.curto .preco small{display:none}
+.curto+.passar{padding-bottom:8px}
+@media(max-width:759px){
+  .curto{flex-wrap:nowrap;align-items:center;gap:4px;min-height:48px;padding-top:0}
+  .curto .voltar{flex:none;width:36px;margin-left:-8px;font-size:0}
+  .curto h1{flex:1;font-size:clamp(20px,6.6vw,30px);white-space:nowrap}
+  .curto .preco s{display:none}
+  .curto .preco b{white-space:nowrap}
+  /* O WhatsApp sobe um degrau para não encostar no botão de agendar. */
+  #app:has(.carrossel) .flutuante{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
